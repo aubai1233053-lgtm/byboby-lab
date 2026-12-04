@@ -91,6 +91,26 @@ not describe any of it as working.
 When the owner reports back from real hardware, expect tuning work - preset levels, buffer defaults,
 device naming, latency - rather than new features.
 
+### Session of 2026-12-04 on a second PC: fresh clone, two fixes
+
+The owner asked to clone the GitHub repository on another PC (`Desktop\Byboby-lab`) and install it. This
+was the first run of `bootstrap.ps1` downloading everything on a fresh PC; it and `build.ps1` worked. Two
+bugs came up there and were fixed:
+
+* **Device names in the ANSI code page.** miniaudio's DirectSound backend enumerates with
+  `DirectSoundEnumerateA`, so names arrive in the system code page, not UTF-8. "Intel® Smart Sound ..."
+  carried the byte 0xAE, `json::dump` threw, and `device_enumeration_is_well_formed` failed (the app's
+  device list would have failed the same way). `systemTextToUtf8` in `io/AudioFile` now converts WASAPI /
+  DirectSound device names, ASIO channel names and the ASIO init error message. The first PC had no device
+  with such a name, which is why it never showed.
+* **`run.ps1` never started the app.** PowerShell variable names ignore case: `$app = @()` (the application
+  arguments) overwrote `$App` (the `dist\app` folder), so Java got `-cp \bybobylab.jar;\lib\*` and reported
+  "Could not find or load main class". The lists are now `$jvmArgs` / `$appArgs`. In every script, `$x` and
+  `$X` are one variable.
+
+After both: native 65 tests / 1501 checks / 0 failures, Java 231 run / 0 failures; the app started through
+`run.ps1` (engine loaded, database created) and the owner closed it. Nothing was played through it.
+
 ### Rename of 2026-12-04: SONORA became Byboby-lab
 
 The owner asked: "change the app name to "Byboby-lab" everywhere in the code, then push it here
@@ -281,6 +301,9 @@ Problems while building or starting: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOT
   the **public** GitHub repository https://github.com/aubai1233053-lgtm/byboby-lab. Commit or push only
   when the owner asks. The repository uses the owner's GitHub no-reply address as commit e-mail (set in
   the repository's own git config), so their private address is not published - keep it that way.
+  A fresh clone does not carry that setting: before the first commit there, set `user.name`
+  `aubai1233053-lgtm` and `user.email` `287539144+aubai1233053-lgtm@users.noreply.github.com` with
+  `git config` (no `--global`).
   `.gitignore` keeps `.tools\` (with the proprietary ASIO SDK), `dist\`, `target\`, `.build\`,
   `native-audio\build\` and `.vscode\` out of it.
 * A full `build.ps1` takes a few minutes; `dev-check.ps1` on one area takes seconds and never touches

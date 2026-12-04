@@ -1,0 +1,21 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "enter-sandman-wah-lead",
+  "name": "Enter Sandman - Wah Lead",
+  "category": "Metallica",
+  "description": "Wah lead aimed at the solo of the 1991 single: the wah opens with your picking strength, then an overdrive, the Modern Drive amplifier, a delay and a hall. To park or sweep the wah by hand, set Sensitivity to 0 and move Position.",
+  "tags": ["metallica", "black album", "metal", "wah", "lead", "solo"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 140, "hold": 60, "range": -70 } },
+      { "type": "wah", "enabled": true, "post": false, "params": { "frequency": 480, "q": 7, "sensitivity": 60, "position": 40, "mix": 100 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 5, "tone": 6, "level": 6.5, "blend": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 360, "feedback": 25, "mix": 16, "width": 60, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 45, "decay": 1.8, "damping": 50, "wet": 14, "dry": 100, "predelay": 20, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "modernrock", "params": { "gain": 7.5, "bass": 5, "mid": 6.5, "treble": 6.5, "presence": 6, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": -2 }
+  }
+}

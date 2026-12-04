@@ -1,0 +1,272 @@
+/* ==========================================================================================
+   Byboby-lab - GUITAR and PRESETS workspaces.
+   Builds on bybobylab.css (palette variables -sn-*). Pedals take their enclosure colour from the
+   looked-up colour -pedal-color and their lettering from -pedal-ink, both set per pedal in code
+   from the effect colour the engine reports.
+   ========================================================================================== */
+
+.guitar-workspace { -fx-padding: 0; }
+.guitar-page { -fx-padding: 4 4 4 4; }
+
+/* ---------------------------------------------------------------- segmented switches */
+.segmented { -fx-spacing: 2; -fx-padding: 2; -fx-alignment: CENTER_LEFT; -fx-background-color: rgba(0,0,0,0.36); -fx-background-radius: 9; -fx-border-color: -sn-edge-in; -fx-border-radius: 9; }
+.segmented > .toggle-button {
+    -fx-background-color: transparent; -fx-background-radius: 7;
+    -fx-border-color: transparent; -fx-border-width: 1; -fx-border-radius: 7;
+    -fx-text-fill: -sn-text-dim; -fx-font-size: 10.5px; -fx-font-weight: 700;
+    -fx-padding: 3 9 3 9;
+}
+.segmented > .toggle-button:hover { -fx-background-color: rgba(255,255,255,0.10); -fx-text-fill: -sn-text; }
+.segmented > .toggle-button:selected {
+    -fx-background-color: linear-gradient(to bottom, rgba(77,184,255,0.55), rgba(77,184,255,0.28));
+    -fx-border-color: linear-gradient(to bottom, rgba(190,232,255,0.95), rgba(77,184,255,0.35)); -fx-text-fill: #f1faff;
+}
+
+/* ---------------------------------------------------------------- indicator lamps */
+.led { -fx-background-color: rgba(0,0,0,0.8), radial-gradient(center 50% 50%, radius 60%, #323b52, #0b0f1a); -fx-background-insets: 0, 1; -fx-background-radius: 50; }
+.led-glow { -fx-background-radius: 50; -fx-background-insets: 1; }
+.led.cyan .led-glow {
+    -fx-background-color: radial-gradient(center 40% 35%, radius 75%, #f2ffff 0%, #2de2e6 50%, #128f92 100%);
+    -fx-effect: dropshadow(gaussian, rgba(45,226,230,0.95), 9, 0.25, 0, 0);
+}
+.led.green .led-glow {
+    -fx-background-color: radial-gradient(center 40% 35%, radius 75%, #efffe9 0%, #35d68a 50%, #178a55 100%);
+    -fx-effect: dropshadow(gaussian, rgba(53,214,138,0.95), 8, 0.25, 0, 0);
+}
+.led.amber .led-glow {
+    -fx-background-color: radial-gradient(center 40% 35%, radius 75%, #fff8e0 0%, #ffb23e 45%, #c2691a 100%);
+    -fx-effect: dropshadow(gaussian, rgba(255,170,60,0.95), 12, 0.3, 0, 0);
+}
+.led.red .led-glow {
+    -fx-background-color: radial-gradient(center 40% 35%, radius 75%, #ffecec 0%, #ff4d5e 50%, #a31f2d 100%);
+    -fx-effect: dropshadow(gaussian, rgba(255,77,94,0.95), 9, 0.25, 0, 0);
+}
+
+/* ---------------------------------------------------------------- preset bar */
+.preset-bar { -fx-padding: 3 10 3 6; -fx-background-color: -sn-sheet; -fx-background-radius: 14; -fx-border-color: -sn-edge; -fx-border-radius: 14; }
+.preset-display {
+    -fx-background-color: rgba(0,0,0,0.46); -fx-background-radius: 9;
+    -fx-border-color: -sn-edge-in; -fx-border-radius: 9;
+    -fx-padding: 2 12 4 12; -fx-alignment: CENTER_LEFT; -fx-content-display: graphic-only;
+}
+.preset-display:hover, .preset-display:pressed { -fx-background-color: rgba(0,0,0,0.58); -fx-border-color: -sn-accent-dim; }
+.preset-name { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 16px; -fx-text-fill: -sn-text; }
+.preset-modified { -fx-text-fill: -sn-warn; -fx-font-size: 11px; }
+.ab-button { -fx-min-width: 32; }
+.segmented > .ab-button { -fx-font-size: 12px; -fx-padding: 4 0 4 0; }
+.ab-copy { -fx-font-size: 10.5px; -fx-font-weight: 700; -fx-padding: 4 8 4 8; -fx-text-fill: -sn-text-dim; }
+
+/* ---------------------------------------------------------------- input strip */
+.input-panel { -fx-padding: 3 14 3 14; }
+.input-device { -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: -sn-text; }
+.input-device.text-warn { -fx-text-fill: -sn-warn; }
+.input-device.text-danger { -fx-text-fill: -sn-danger; }
+.signal-text { -fx-font-size: 10px; -fx-font-weight: 700; -fx-text-fill: -sn-text-faint; }
+.signal-text.text-ok { -fx-text-fill: -sn-ok; }
+.input-panel .button { -fx-font-size: 11px; -fx-padding: 3 9 3 9; }
+
+/* ---------------------------------------------------------------- pedalboard */
+.pedalboard { -fx-padding: 4 10 5 10; }
+.pedalboard .button.primary { -fx-padding: 3 10 3 10; }
+.board-scroll, .board-scroll > .viewport { -fx-background-color: transparent; }
+.board-surface {
+    -fx-background-color: rgba(0,0,0,0.44),
+        linear-gradient(from 0px 0px to 0px 7px, repeat, rgba(255,255,255,0.028) 0%, rgba(255,255,255,0.028) 14%, transparent 14%, transparent 100%);
+    -fx-background-insets: 0, 1; -fx-background-radius: 12, 11;
+    -fx-border-color: -sn-edge-in; -fx-border-radius: 12;
+    -fx-padding: 5 12 5 12;
+}
+.board-row { -fx-spacing: 0; }
+.board-section {
+    -fx-background-color: rgba(255,255,255,0.035); -fx-background-radius: 12;
+    -fx-border-color: rgba(255,255,255,0.20); -fx-border-style: segments(5, 4); -fx-border-radius: 12;
+    -fx-padding: 3 8 6 8;
+}
+.section-label { -fx-font-size: 9px; -fx-font-weight: 700; -fx-text-fill: -sn-text-faint; }
+.section-pedals { -fx-spacing: 0; }
+.cable { -fx-padding: 0 2 0 3; }
+.cable-line {
+    -fx-background-color: rgba(0,0,0,0.8), linear-gradient(to bottom, #8fd6ff, #2b93e6);
+    -fx-background-insets: 0, 1; -fx-background-radius: 2;
+    -fx-min-width: 8; -fx-pref-width: 8; -fx-min-height: 5; -fx-pref-height: 5; -fx-max-height: 5;
+}
+.cable-head { -fx-fill: #6cc6ff; -fx-stroke: rgba(0,0,0,0.8); -fx-stroke-width: 0.5; }
+.drop-marker { -fx-background-color: -sn-cyan; -fx-background-radius: 2; -fx-effect: dropshadow(gaussian, rgba(45,226,230,0.95), 12, 0.35, 0, 0); }
+
+.station {
+    -fx-background-color: rgba(255,255,255,0.30), linear-gradient(to bottom, #35405c 0%, #1b2236 42%, #131929 100%);
+    -fx-background-insets: 0, 1; -fx-background-radius: 11, 10;
+    -fx-padding: 9 5 9 5;
+    -fx-min-width: 50; -fx-pref-width: 50; -fx-max-width: 50; -fx-max-height: 130;
+}
+.station.selectable { -fx-cursor: hand; -fx-min-width: 70; -fx-pref-width: 70; -fx-max-width: 70; -fx-max-height: 170; }
+.station.selectable:hover { -fx-background-color: -sn-accent, linear-gradient(to bottom, #3d4a6a 0%, #1f2840 42%, #161d30 100%); }
+.station:selected, .station.selectable:selected:hover {
+    -fx-background-color: -sn-cyan, linear-gradient(to bottom, #3d4a6a 0%, #1f2840 42%, #161d30 100%);
+    -fx-effect: dropshadow(gaussian, rgba(73,232,226,0.55), 14, 0, 0, 0);
+}
+.station .icon { -fx-background-color: #c9d4e2; }
+.station:bypassed .icon { -fx-background-color: #55617a; }
+.station:bypassed .station-name { -fx-text-fill: -sn-text-faint; }
+.station-caption { -fx-font-size: 9.5px; -fx-font-weight: 800; -fx-text-fill: -sn-text-dim; }
+.station-name { -fx-font-size: 9.5px; -fx-text-fill: -sn-text; }
+
+.add-tile {
+    -fx-background-color: rgba(255,255,255,0.03); -fx-background-radius: 10;
+    -fx-border-color: rgba(255,255,255,0.26); -fx-border-style: segments(4, 4); -fx-border-radius: 10;
+    -fx-min-width: 24; -fx-pref-width: 24; -fx-min-height: 120; -fx-pref-height: 150; -fx-padding: 0;
+    -fx-content-display: top; -fx-font-size: 9px; -fx-font-weight: 700; -fx-text-fill: -sn-text-faint;
+}
+.add-tile.empty { -fx-pref-width: 92; }
+.add-tile:hover { -fx-background-color: rgba(77,184,255,0.16); -fx-border-color: -sn-accent; -fx-text-fill: -sn-text; }
+.add-tile:pressed { -fx-background-color: rgba(77,184,255,0.28); }
+
+/* ---------------------------------------------------------------- pedals */
+.pedal {
+    -pedal-color: #4a5462;
+    -pedal-ink: #f6f9fc;
+    -fx-background-color: rgba(0,0,0,0.85),
+        linear-gradient(to bottom, derive(-pedal-color, 70%), derive(-pedal-color, -45%)),
+        linear-gradient(to bottom, derive(-pedal-color, 10%) 0%, derive(-pedal-color, -12%) 60%, derive(-pedal-color, -34%) 100%),
+        linear-gradient(to bottom, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 13%, rgba(255,255,255,0.0) 30%);
+    -fx-background-insets: 0, 1, 2.5, 2.5;
+    -fx-background-radius: 13, 12, 10.5, 10.5;
+    -fx-padding: 6 8 6 8; -fx-spacing: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.75), 14, 0, 0, 5);
+}
+.pedal:selected {
+    -fx-background-color: -sn-cyan,
+        linear-gradient(to bottom, derive(-pedal-color, 70%), derive(-pedal-color, -45%)),
+        linear-gradient(to bottom, derive(-pedal-color, 10%) 0%, derive(-pedal-color, -12%) 60%, derive(-pedal-color, -34%) 100%),
+        linear-gradient(to bottom, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 13%, rgba(255,255,255,0.0) 30%);
+    -fx-background-insets: -1.5, 1, 2.5, 2.5;
+    -fx-background-radius: 14, 12, 10.5, 10.5;
+    -fx-effect: dropshadow(gaussian, rgba(73,232,226,0.65), 17, 0.1, 0, 0);
+}
+.pedal:dragging { -fx-opacity: 0.88; -fx-cursor: closed-hand; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 26, 0, 0, 12); }
+.pedal-header { -fx-padding: 0 0 0 2; }
+.pedal-name { -fx-font-size: 11px; -fx-font-weight: 800; -fx-text-fill: -pedal-ink; }
+.pedal-plate {
+    -fx-background-color: rgba(255,255,255,0.26), rgba(0,0,0,0.9), linear-gradient(to bottom, #060910, #121828);
+    -fx-background-insets: 0 0 -1 0, 0, 1; -fx-background-radius: 8, 8, 7;
+    -fx-padding: 5 4 5 4; -fx-min-height: 190;
+}
+.pedal:bypassed .pedal-plate { -fx-opacity: 0.62; }
+.pedal-band { -fx-padding: 0; }
+.pedal .knob { -fx-padding: 1 0 1 0; }
+.pedal .knob-title { -fx-font-size: 8.5px; }
+.pedal .knob-readout { -fx-font-size: 9.5px; }
+.pedal .param-combo { -fx-font-size: 10px; -fx-min-width: 64; }
+.pedal .led-toggle { -fx-font-size: 9.5px; -fx-padding: 2 6 2 6; }
+.pedal-tool { -fx-padding: 3; -fx-background-radius: 3; }
+.pedal-tool .icon { -fx-background-color: -pedal-ink; -fx-opacity: 0.78; }
+.pedal-tool:hover { -fx-background-color: rgba(0,0,0,0.28); }
+.pedal-tool:hover .icon { -fx-background-color: -pedal-ink; -fx-opacity: 1; }
+.pedal-tool:pressed { -fx-background-color: rgba(0,0,0,0.5); }
+.footswitch {
+    -fx-background-color: #05070a,
+        linear-gradient(to bottom, #f7fafc, #6c7783),
+        radial-gradient(center 50% 38%, radius 70%, #e6ecf2 0%, #a3aeba 50%, #586370 100%);
+    -fx-background-insets: 0, 2, 6; -fx-background-radius: 40;
+    -fx-border-color: transparent;
+    -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34; -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 6, 0, 0, 2);
+}
+.footswitch:hover {
+    -fx-background-color: #05070a,
+        linear-gradient(to bottom, #ffffff, #7d8894),
+        radial-gradient(center 50% 38%, radius 70%, #f4f8fb 0%, #b5c0cb 50%, #677380 100%);
+}
+.footswitch:pressed {
+    -fx-background-color: #05070a,
+        linear-gradient(to bottom, #c9d2db, #5a6470),
+        radial-gradient(center 50% 45%, radius 70%, #c3ccd6 0%, #8c97a3 50%, #4d5762 100%);
+    -fx-background-insets: 0, 3, 7.5; -fx-effect: null;
+}
+.wah-rocker { -fx-padding: 2 0 0 0; }
+.wah-rocker:focused { -fx-background-color: rgba(77,184,255,0.10); -fx-background-radius: 6; }
+
+/* ---------------------------------------------------------------- amplifier and cabinet */
+.amp-panel, .cab-panel {
+    -fx-background-color: -sn-sheet;
+    -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-radius: 14;
+    -fx-padding: 7 12 8 12;
+}
+.amp-panel:selected, .cab-panel:selected { -fx-border-color: linear-gradient(to bottom, rgba(170,224,255,0.95), rgba(77,184,255,0.40)); }
+.amp-model-name { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 16px; -fx-text-fill: -sn-text; }
+.amp-categories > .toggle-button { -fx-font-size: 10px; -fx-padding: 4 2 4 2; }
+.amp-faceplate {
+    -fx-background-color: rgba(0,0,0,0.60),
+        linear-gradient(to bottom, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.09) 7%, rgba(255,255,255,0.03) 55%, rgba(0,0,0,0.22) 100%),
+        linear-gradient(from 0px 0px to 3px 0px, repeat, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.035) 34%, transparent 34%, transparent 100%);
+    -fx-background-insets: 0, 1, 1; -fx-background-radius: 10, 9, 9;
+    -fx-padding: 5 22 4 22;
+}
+.amp-faceplate .knob-title { -fx-font-size: 9.5px; -fx-text-fill: #d3deec; }
+.amp-faceplate .knob-readout { -fx-font-size: 10.5px; }
+.amp-panel:off .amp-faceplate, .cab-panel:off .cab-body { -fx-opacity: 0.55; }
+.amp-power:selected {
+    -fx-background-color: linear-gradient(to bottom, #ffd28f, #f08e1e); -fx-text-fill: #2a1500;
+    -fx-border-color: linear-gradient(to bottom, rgba(255,255,255,0.85), rgba(255,255,255,0.10));
+    -fx-effect: dropshadow(gaussian, rgba(255,160,60,0.70), 12, 0, 0, 0);
+}
+.cab-name { -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+.ir-name { -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: -sn-cyan; }
+.cab-panel .button, .cab-panel .menu-button { -fx-font-size: 11px; -fx-padding: 3 8 3 8; }
+.cab-panel .menu-button > .label { -fx-padding: 0; }
+
+/* ---------------------------------------------------------------- add-pedal browser */
+.browser-backdrop { -fx-background-color: rgba(3,5,10,0.70); }
+.browser-panel {
+    -fx-background-color: rgba(18,23,36,0.97); -fx-background-radius: 18;
+    -fx-border-color: -sn-edge; -fx-border-radius: 18; -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.80), 40, 0, 0, 12);
+}
+.browser-category { -fx-text-fill: -sn-accent; -fx-font-size: 11px; }
+.effect-card {
+    -fx-background-color: -sn-sheet; -fx-background-radius: 10;
+    -fx-border-color: -sn-edge; -fx-border-radius: 10;
+    -fx-padding: 7 10 7 7; -fx-alignment: CENTER_LEFT; -fx-content-display: graphic-only;
+    -fx-min-width: 234; -fx-pref-width: 234; -fx-max-width: 234;
+}
+.effect-card:hover { -fx-background-color: -sn-sheet-hi; -fx-border-color: -sn-accent; }
+.effect-card:pressed { -fx-background-color: rgba(77,184,255,0.28); }
+.effect-swatch {
+    -fx-min-width: 24; -fx-min-height: 42; -fx-max-width: 24; -fx-max-height: 42;
+    -fx-background-radius: 5; -fx-border-color: rgba(255,255,255,0.30) rgba(0,0,0,0.5) rgba(0,0,0,0.7) rgba(0,0,0,0.5); -fx-border-radius: 5;
+}
+.effect-name { -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+
+/* ---------------------------------------------------------------- inspector */
+.inspector-swatch { -fx-min-width: 10; -fx-min-height: 30; -fx-max-width: 10; -fx-max-height: 30; -fx-background-radius: 3; }
+.inspector-title { -fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+.inspector-control { -fx-font-weight: 600; -fx-text-fill: -sn-text; }
+.inspector-item { -fx-padding: 3 0 3 8; -fx-border-color: transparent transparent transparent rgba(255,255,255,0.16); -fx-border-width: 0 0 0 2; }
+.path-dot { -fx-min-width: 8; -fx-min-height: 8; -fx-max-width: 8; -fx-max-height: 8; -fx-background-radius: 4; }
+.path-step { -fx-text-fill: -sn-text; }
+
+/* ---------------------------------------------------------------- PRESETS workspace */
+.preset-filters { -fx-padding: 6; }
+.preset-filters .list-cell { -fx-font-size: 12.5px; }
+.preset-filters .list-cell.filter-heading, .preset-filters .list-cell.filter-heading:disabled {
+    -fx-font-size: 9.5px; -fx-font-weight: 700; -fx-text-fill: -sn-text-faint; -fx-opacity: 1; -fx-padding: 14 10 4 10;
+}
+.preset-list .list-cell { -fx-padding: 7 12 7 6; }
+.preset-row-name { -fx-font-size: 13.5px; -fx-font-weight: 600; -fx-text-fill: -sn-text; }
+.favourite-button { -fx-padding: 5; }
+.favourite-button .icon { -fx-background-color: #5d6a84; }
+.favourite-button:on .icon, .favourite-button:on:hover .icon { -fx-background-color: #ff6b81; }
+.preset-detail { -fx-padding: 14; }
+.preset-detail-name { -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+
+/* ---------------------------------------------------------------- fixed-width switches and compact cabinet controls */
+.amp-power { -fx-min-width: 56; }
+.cab-power { -fx-min-width: 42; }
+.cab-panel .knob { -fx-padding: 1 1 1 1; }
+.cab-panel .knob-title { -fx-font-size: 8.5px; }
+.cab-panel .menu-button { -fx-padding: 3 4 3 6; }
+/* a pedal does not stretch beyond the proportions of a stompbox when the board has room to spare */
+.pedal { -fx-max-height: 322; }
+.rig-editor .menu-button { -fx-padding: 1 4 1 6; }
+.cab-panel .combo-box { -fx-font-size: 11.5px; }

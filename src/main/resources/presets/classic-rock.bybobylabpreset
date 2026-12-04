@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "classic-rock",
+  "name": "Classic Rock",
+  "category": "Rock",
+  "description": "Mid-forward stack crunch with a level boost in front, a closed 4x12 and a slap of delay and room.",
+  "tags": ["rock", "crunch", "rhythm", "stack"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 3, "tone": 6, "level": 7, "blend": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 340, "feedback": 22, "mix": 14, "width": 50, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 40, "decay": 1.4, "damping": 45, "wet": 12, "dry": 100, "predelay": 12, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 6.5, "bass": 5, "mid": 7, "treble": 6, "presence": 6, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.35, "micDistance": 0.15, "levelDb": 0 }
+  }
+}

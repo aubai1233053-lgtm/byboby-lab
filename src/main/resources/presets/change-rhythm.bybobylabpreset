@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "change-rhythm",
+  "name": "Change (In the House of Flies) - Rhythm",
+  "category": "Deftones",
+  "description": "Wide, dark heavy tone aimed at the 2000 single: a boost, the Dual Saturator amplifier, then a slow chorus and a hall for width. Tune to drop C (C G C F A D).",
+  "tags": ["deftones", "white pony", "metal", "alternative metal", "drop c", "wide", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 90, "hold": 30, "range": -75 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2, "tone": 5.5, "level": 7.5, "blend": 100 } },
+      { "type": "chorus", "enabled": true, "post": true, "params": { "rate": 0.35, "depth": 30, "mix": 20, "width": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 50, "decay": 2, "damping": 55, "wet": 14, "dry": 100, "predelay": 20, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 6, "bass": 6, "mid": 5.5, "treble": 5.5, "presence": 5, "master": 5.5, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.35, "micDistance": 0.15, "levelDb": 0 }
+  }
+}

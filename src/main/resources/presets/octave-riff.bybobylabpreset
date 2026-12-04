@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "octave-riff",
+  "name": "Octave Riff",
+  "category": "Rock",
+  "description": "Single-note riffs with an octave below, then distortion: huge unison lines. Works best on the neck pickup, one note at a time.",
+  "tags": ["octave", "riff", "distortion", "gate", "single notes"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -48, "attack": 1, "release": 100, "hold": 40, "range": -70 } },
+      { "type": "octaver", "enabled": true, "post": false, "params": { "up": 0, "down": 75, "mix": 60, "level": 0 } },
+      { "type": "distortion", "enabled": true, "post": false, "params": { "drive": 5, "tone": 5, "level": 5.5, "blend": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 30, "decay": 1.0, "damping": 55, "wet": 8, "dry": 100, "predelay": 8, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 5.5, "bass": 5.5, "mid": 6, "treble": 5.5, "presence": 5.5, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": -1.5 }
+  }
+}

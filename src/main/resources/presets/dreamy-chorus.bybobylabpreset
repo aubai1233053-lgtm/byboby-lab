@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "dreamy-chorus",
+  "name": "Dreamy Chorus",
+  "category": "Clean",
+  "description": "Glassy bright clean with a deep stereo chorus, a soft slow phaser, a quiet delay and a hall.",
+  "tags": ["chorus", "clean", "80s", "stereo"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "chorus", "enabled": true, "post": true, "params": { "rate": 0.6, "depth": 65, "mix": 55, "width": 100 } },
+      { "type": "phaser", "enabled": true, "post": true, "params": { "rate": 0.18, "depth": 45, "feedback": 20, "stages": 1, "mix": 35 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 430, "feedback": 30, "mix": 20, "width": 80, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 60, "decay": 2.6, "damping": 40, "wet": 26, "dry": 100, "predelay": 20, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3.5, "bass": 4.5, "mid": 5, "treble": 6.5, "presence": 6, "master": 6, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.25, "micDistance": 0.3, "levelDb": 0 }
+  }
+}

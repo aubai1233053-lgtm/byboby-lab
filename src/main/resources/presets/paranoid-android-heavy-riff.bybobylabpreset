@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "paranoid-android-heavy-riff",
+  "name": "Paranoid Android - Heavy Riff",
+  "category": "Radiohead",
+  "description": "Aggressive, midrange-heavy distortion aimed at the loud sections of the 1997 single: a distortion pedal into the Chime 30 amplifier with a post EQ that pushes the mids. E standard.",
+  "tags": ["radiohead", "ok computer", "distortion", "aggressive", "riff"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 100, "hold": 30, "range": -72 } },
+      { "type": "distortion", "enabled": true, "post": false, "params": { "drive": 7, "tone": 6, "level": 5, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 110, "band1_gain": -2, "band1_q": 0.8, "band2_on": 1, "band2_freq": 700, "band2_gain": 2.5, "band2_q": 1, "band3_on": 1, "band3_freq": 2800, "band3_gain": 2, "band3_q": 1.2, "band4_on": 1, "band4_freq": 8000, "band4_gain": -2, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "vintage", "params": { "gain": 5.5, "bass": 4.5, "mid": 6, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-chime", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": -5 }
+  }
+}

@@ -1,0 +1,11 @@
+/* Byboby-lab - "Graphite Glass" variant: the same glass, in a room lit with plain white light instead of colour. */
+.ambient, .ambient.ambient-music, .ambient.ambient-guitar, .ambient.ambient-presets, .ambient.ambient-recording,
+.ambient.ambient-projects, .ambient.ambient-practice, .ambient.ambient-settings {
+    -fx-background-color:
+        radial-gradient(center 15% 0%, radius 80%, rgba(170,185,210,0.30) 0%, rgba(170,185,210,0.0) 100%),
+        radial-gradient(center 95% 100%, radius 70%, rgba(110,125,150,0.24) 0%, rgba(110,125,150,0.0) 100%);
+}
+.dialog-pane, .bybobylab-dialog {
+    -fx-background-color: -sn-ink,
+        radial-gradient(center 10% 0%, radius 90%, rgba(170,185,210,0.26) 0%, rgba(170,185,210,0.0) 100%);
+}

@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "fade-to-black-lead",
+  "name": "Fade to Black - Lead",
+  "category": "Metallica",
+  "description": "Singing, mid-forward lead aimed at the solos of the 1984 ballad: an overdrive into the Brit Stack amplifier with a delay and a hall behind it. E standard.",
+  "tags": ["metallica", "ride the lightning", "metal", "lead", "solo", "delay"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 140, "hold": 60, "range": -70 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 4.5, "tone": 6, "level": 7, "blend": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 400, "feedback": 30, "mix": 20, "width": 60, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 55, "decay": 2.2, "damping": 50, "wet": 18, "dry": 100, "predelay": 22, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 7.5, "bass": 5, "mid": 7, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.35, "micDistance": 0.15, "levelDb": -1 }
+  }
+}

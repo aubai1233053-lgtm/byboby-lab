@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "creeping-death-rhythm",
+  "name": "Creeping Death - Rhythm",
+  "category": "Metallica",
+  "description": "Fast down-picked rhythm aimed at the 1984 album: a bright boost into the Modern Drive amplifier and a moderate mid cut after the cabinet. E standard.",
+  "tags": ["metallica", "ride the lightning", "metal", "thrash", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 0.5, "release": 70, "hold": 20, "range": -78 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2, "tone": 6.5, "level": 8, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 100, "band1_gain": 2, "band1_q": 1, "band2_on": 1, "band2_freq": 550, "band2_gain": -3.5, "band2_q": 1, "band3_on": 1, "band3_freq": 3000, "band3_gain": 2, "band3_q": 1, "band4_on": 1, "band4_freq": 8000, "band4_gain": 1, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "modernrock", "params": { "gain": 8, "bass": 5.5, "mid": 5, "treble": 6.5, "presence": 6.5, "master": 6, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.28, "micDistance": 0.1, "levelDb": -4.5 }
+  }
+}

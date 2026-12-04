@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "one-heavy-rhythm",
+  "name": "One - Heavy Rhythm",
+  "category": "Metallica",
+  "description": "Dry, very scooped rhythm aimed at the 1988 album: an EQ in front trims the lows going into the Iron Forge amplifier, a second EQ after the cabinet cuts the mids hard and lifts the top. E standard.",
+  "tags": ["metallica", "and justice for all", "metal", "thrash", "scooped", "dry", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -44, "attack": 0.5, "release": 50, "hold": 15, "range": -80 } },
+      { "type": "parametriceq", "enabled": true, "post": false, "params": { "band1_on": 1, "band1_freq": 90, "band1_gain": -6, "band1_q": 0.7, "band2_on": 1, "band2_freq": 800, "band2_gain": 3, "band2_q": 1, "band3_on": 0, "band3_freq": 1600, "band3_gain": 0, "band3_q": 1, "band4_on": 0, "band4_freq": 6400, "band4_gain": 0, "band4_q": 1 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 100, "band1_gain": 3, "band1_q": 1.1, "band2_on": 1, "band2_freq": 500, "band2_gain": -8, "band2_q": 0.8, "band3_on": 1, "band3_freq": 3500, "band3_gain": 3.5, "band3_q": 1, "band4_on": 1, "band4_freq": 9000, "band4_gain": 2, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "metal", "params": { "gain": 7.5, "bass": 5, "mid": 2.5, "treble": 7, "presence": 7, "master": 5.5, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "4x12-metal", "irPath": "", "micType": "Dynamic", "micPosition": 0.2, "micDistance": 0.08, "levelDb": -2 }
+  }
+}

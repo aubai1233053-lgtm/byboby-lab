@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "spring-surf",
+  "name": "Spring Surf",
+  "category": "Clean",
+  "description": "Bright, drippy surf tone: chiming amplifier, sine tremolo and a generous spring reverb.",
+  "tags": ["surf", "spring", "tremolo", "vintage", "clean"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "tremolo", "enabled": true, "post": true, "params": { "rate": 5.5, "depth": 55, "waveform": 0 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 2, "size": 50, "decay": 2.4, "damping": 35, "wet": 38, "dry": 100, "predelay": 0, "width": 80 } }
+    ],
+    "amp": { "enabled": true, "model": "vintage", "params": { "gain": 4, "bass": 4.5, "mid": 5, "treble": 7, "presence": 6, "master": 6, "bright": 1, "depth": 2 } },
+    "cab": { "enabled": true, "model": "2x12-chime", "irPath": "", "micType": "Dynamic", "micPosition": 0.2, "micDistance": 0.2, "levelDb": 0 }
+  }
+}

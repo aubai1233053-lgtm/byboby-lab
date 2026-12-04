@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "psychosocial-rhythm",
+  "name": "Psychosocial - Rhythm",
+  "category": "Slipknot",
+  "description": "Very tight low-tuned rhythm aimed at the 2008 single: an EQ and a boost in front keep the low string defined, the Iron Forge amplifier supplies the gain and a post EQ adds bite. Tune to drop A (A E A D F# B).",
+  "tags": ["slipknot", "all hope is gone", "metal", "nu metal", "drop a", "tight", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -42, "attack": 0.5, "release": 45, "hold": 15, "range": -80 } },
+      { "type": "parametriceq", "enabled": true, "post": false, "params": { "band1_on": 1, "band1_freq": 100, "band1_gain": -8, "band1_q": 0.7, "band2_on": 1, "band2_freq": 900, "band2_gain": 2.5, "band2_q": 1, "band3_on": 0, "band3_freq": 1600, "band3_gain": 0, "band3_q": 1, "band4_on": 0, "band4_freq": 6400, "band4_gain": 0, "band4_q": 1 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 1.5, "tone": 7, "level": 8, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 75, "band1_gain": 3, "band1_q": 1.2, "band2_on": 1, "band2_freq": 330, "band2_gain": -3.5, "band2_q": 1.4, "band3_on": 1, "band3_freq": 2500, "band3_gain": 3, "band3_q": 1, "band4_on": 1, "band4_freq": 9000, "band4_gain": -1.5, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "metal", "params": { "gain": 8, "bass": 5, "mid": 5, "treble": 6.5, "presence": 6.5, "master": 5.5, "bright": 0, "depth": 7 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.25, "micDistance": 0.1, "levelDb": -3 }
+  }
+}

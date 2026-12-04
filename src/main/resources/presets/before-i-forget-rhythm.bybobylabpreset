@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "before-i-forget-rhythm",
+  "name": "Before I Forget - Rhythm",
+  "category": "Slipknot",
+  "description": "Thick, mid-forward riff tone aimed at the 2004 album: a boost into the Dual Saturator amplifier, the metal 4x12 and a post EQ with a lift around 1.4 kHz. Tune to drop B (B F# B E G# C#).",
+  "tags": ["slipknot", "vol. 3", "metal", "nu metal", "drop b", "thick", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -44, "attack": 0.5, "release": 55, "hold": 20, "range": -80 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2, "tone": 6, "level": 8, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 90, "band1_gain": 2, "band1_q": 1.1, "band2_on": 1, "band2_freq": 450, "band2_gain": -2, "band2_q": 1.2, "band3_on": 1, "band3_freq": 1400, "band3_gain": 3, "band3_q": 0.9, "band4_on": 1, "band4_freq": 7000, "band4_gain": -1, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 6.5, "bass": 5.5, "mid": 6, "treble": 6, "presence": 6, "master": 5.5, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-metal", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.1, "levelDb": -1 }
+  }
+}

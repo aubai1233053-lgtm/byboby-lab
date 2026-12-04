@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "heavy-distortion",
+  "name": "Heavy Distortion",
+  "category": "Rock",
+  "description": "Hard-clipping distortion pedal into the four-stage Dual Saturator amplifier with its deep low end. A noise gate in front keeps the pauses silent.",
+  "tags": ["distortion", "heavy", "hard rock", "gate"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -48, "attack": 1, "release": 90, "hold": 30, "range": -75 } },
+      { "type": "distortion", "enabled": true, "post": false, "params": { "drive": 5.5, "tone": 5.5, "level": 5.5, "blend": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 30, "decay": 1.1, "damping": 55, "wet": 9, "dry": 100, "predelay": 10, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 5.5, "bass": 5.5, "mid": 5.5, "treble": 6, "presence": 6, "master": 5.5, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.12, "levelDb": -1.5 }
+  }
+}

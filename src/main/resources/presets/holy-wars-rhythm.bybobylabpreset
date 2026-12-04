@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "holy-wars-rhythm",
+  "name": "Holy Wars - Rhythm",
+  "category": "Megadeth",
+  "description": "Fast, dry, mid-forward thrash rhythm aimed at the 1990 album: a bright boost into the Modern Drive amplifier and nothing after the cabinet. E standard.",
+  "tags": ["megadeth", "rust in peace", "metal", "thrash", "dry", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -45, "attack": 0.5, "release": 55, "hold": 15, "range": -80 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2.5, "tone": 7, "level": 7.5, "blend": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "modernrock", "params": { "gain": 7.5, "bass": 4.5, "mid": 6.5, "treble": 7, "presence": 7, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.22, "micDistance": 0.08, "levelDb": -1.5 }
+  }
+}

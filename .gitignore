@@ -1,0 +1,20 @@
+# portable toolchain and downloads (scripts\bootstrap.ps1 recreates them)
+.tools/
+
+# build output
+target/
+dist/
+.build/
+native-audio/build/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS noise
+Thumbs.db
+desktop.ini

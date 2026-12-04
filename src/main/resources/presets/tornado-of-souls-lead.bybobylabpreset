@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "tornado-of-souls-lead",
+  "name": "Tornado of Souls - Lead",
+  "category": "Megadeth",
+  "description": "Smooth, vocal lead aimed at the solo on the 1990 album: an overdrive into the Modern Drive amplifier, a post EQ that pushes the mids and rounds off the top, and a single delay. E standard.",
+  "tags": ["megadeth", "rust in peace", "metal", "lead", "solo", "smooth"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 140, "hold": 60, "range": -70 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 5.5, "tone": 5.5, "level": 6.5, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 120, "band1_gain": -2, "band1_q": 0.8, "band2_on": 1, "band2_freq": 800, "band2_gain": 3, "band2_q": 1, "band3_on": 1, "band3_freq": 2500, "band3_gain": 1.5, "band3_q": 1, "band4_on": 1, "band4_freq": 8000, "band4_gain": -3, "band4_q": 0.7 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 380, "feedback": 28, "mix": 18, "width": 60, "sync": 0, "division": 1 } }
+    ],
+    "amp": { "enabled": true, "model": "modernrock", "params": { "gain": 7.5, "bass": 4.5, "mid": 7, "treble": 5.5, "presence": 5, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.4, "micDistance": 0.15, "levelDb": -0.5 }
+  }
+}

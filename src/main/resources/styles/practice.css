@@ -1,0 +1,28 @@
+/* Byboby-lab - practice workspace styles. */
+.practice .practice-loaded { -fx-font-size: 14px; -fx-font-weight: 600; -fx-text-fill: -sn-text; }
+.practice .led-toggle.record { -fx-font-size: 12.5px; -fx-padding: 8 14 8 14; }
+.practice .list-view { -fx-background-color: -sn-bg0; }
+
+/* --- practice tools: rhythm and looper --------------------------------------------------------- */
+.practice .beat-lamp {
+    -fx-min-width: 14; -fx-min-height: 14; -fx-pref-width: 14; -fx-pref-height: 14; -fx-max-width: 14; -fx-max-height: 14;
+    -fx-background-radius: 7; -fx-border-radius: 7;
+    -fx-background-color: rgba(255,255,255,0.06); -fx-border-color: -sn-edge;
+}
+.practice .beat-lamp.first { -fx-border-color: rgba(77,184,255,0.55); }
+.practice .beat-lamp.lit { -fx-background-color: radial-gradient(radius 100%, #e6f6ff, #4db8ff); -fx-border-color: #9bd8ff; }
+.practice .beat-lamp.first.lit { -fx-background-color: radial-gradient(radius 100%, #fff3d6, #f7bd4a); -fx-border-color: #ffd98a; }
+
+.practice .looper-main {
+    -fx-font-size: 14px; -fx-font-weight: 700; -fx-alignment: CENTER;
+    -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 10 16 10 16;
+    -fx-background-color: rgba(255,255,255,0.07); -fx-border-color: -sn-edge; -fx-text-fill: -sn-text;
+}
+.practice .looper-main:hover { -fx-background-color: rgba(255,255,255,0.12); }
+.practice .looper-main.empty { -fx-text-fill: #ff98a4; -fx-border-color: rgba(255,85,103,0.50); }
+.practice .looper-main.recording { -fx-background-color: linear-gradient(to bottom, #ff98a4, #e23348); -fx-text-fill: #2a0308; -fx-border-color: #ff98a4; }
+.practice .looper-main.overdubbing { -fx-background-color: linear-gradient(to bottom, #ffd98a, #e09a1c); -fx-text-fill: #241600; -fx-border-color: #ffd98a; }
+.practice .looper-main.playing { -fx-background-color: linear-gradient(to bottom, #8df2c3, #22b575); -fx-text-fill: #03200f; -fx-border-color: #8df2c3; }
+.practice .looper-main.waiting { -fx-text-fill: #ffd98a; -fx-border-color: rgba(247,189,74,0.60); }
+.practice .looper-main.stopped { -fx-text-fill: #8df2c3; -fx-border-color: rgba(63,220,148,0.50); }
+.practice .looper-state { -fx-text-fill: -sn-text; }

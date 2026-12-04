@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "creep-chorus-crunch",
+  "name": "Creep - Chorus Crunch",
+  "category": "Radiohead",
+  "description": "The loud guitar of the 1992 single: a distortion pedal with the drive well up into a clean amplifier instead of an overdriven one, with a small room. Switch to it for the muted stabs before the chorus. E standard.",
+  "tags": ["radiohead", "pablo honey", "distortion", "crunch", "chorus"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 100, "hold": 30, "range": -70 } },
+      { "type": "distortion", "enabled": true, "post": false, "params": { "drive": 7.5, "tone": 6.5, "level": 5, "blend": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 35, "decay": 1.2, "damping": 50, "wet": 10, "dry": 100, "predelay": 10, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 4, "bass": 5, "mid": 6, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": -8 }
+  }
+}

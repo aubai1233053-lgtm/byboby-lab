@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "shimmer-octave",
+  "name": "Shimmer Octave",
+  "category": "Ambient",
+  "description": "An octave above the guitar is mixed in after the amplifier and smeared by delay and a long ambient reverb - an organ-like halo around clean chords.",
+  "tags": ["shimmer", "pitch", "ambient", "octave", "pad"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -22, "ratio": 3.5, "attack": 15, "release": 250, "knee": 10, "makeup": 5 } },
+      { "type": "pitchshifter", "enabled": true, "post": true, "params": { "semitones": 12, "fine": 0, "mix": 32, "tracking": 2 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 460, "feedback": 45, "mix": 28, "width": 100, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 3, "size": 90, "decay": 9, "damping": 25, "wet": 50, "dry": 90, "predelay": 30, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3, "bass": 5, "mid": 5, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.3, "micDistance": 0.45, "levelDb": 0 }
+  }
+}

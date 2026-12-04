@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "ambient-guitar",
+  "name": "Ambient Guitar",
+  "category": "Ambient",
+  "description": "Wide, slow and washed: compression for even swells, slow chorus, long repeating delay and a very large ambient reverb.",
+  "tags": ["ambient", "pad", "swell", "wide"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -24, "ratio": 4, "attack": 20, "release": 300, "knee": 10, "makeup": 6 } },
+      { "type": "chorus", "enabled": true, "post": true, "params": { "rate": 0.4, "depth": 50, "mix": 40, "width": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 520, "feedback": 55, "mix": 38, "width": 100, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 3, "size": 85, "decay": 8, "damping": 35, "wet": 48, "dry": 85, "predelay": 40, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3, "bass": 5, "mid": 5, "treble": 5.5, "presence": 5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.35, "micDistance": 0.5, "levelDb": 0 }
+  }
+}

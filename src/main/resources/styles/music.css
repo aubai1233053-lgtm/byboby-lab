@@ -1,0 +1,198 @@
+/* ==========================================================================================
+   Byboby-lab - MUSIC workspace
+   Loaded after bybobylab.css and uses its palette (-sn-*). Canvas-drawn parts (waveform seek bar,
+   spectrum, equalizer curve, statistics chart) take the same colours from com.bybobylab.ui.controls.Theme.
+   ========================================================================================== */
+
+.music-workspace { -fx-padding: 4 2 2 2; }
+.music-workspace.file-drop { -fx-border-color: -sn-accent; -fx-border-width: 2; -fx-border-style: segments(8, 6); -fx-border-insets: 3; -fx-border-radius: 14; }
+
+/* ---------------------------------------------------------------- sidebar */
+.music-sidebar {
+    -fx-background-color: -sn-sheet; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-radius: 14;
+    -fx-padding: 6 8 10 8; -fx-spacing: 1;
+    -fx-min-width: 198; -fx-pref-width: 198; -fx-max-width: 198;
+}
+.sidebar-section { -fx-padding: 14 8 5 10; -fx-text-fill: -sn-text-faint; }
+.sidebar-hint { -fx-padding: 4 10 4 10; -fx-text-fill: -sn-text-faint; }
+.sidebar-scroll { -fx-background-color: transparent; }
+.music-nav-item {
+    -fx-background-color: transparent; -fx-background-radius: 8;
+    -fx-border-color: transparent; -fx-border-radius: 8;
+    -fx-alignment: CENTER_LEFT; -fx-padding: 6 10 6 10; -fx-graphic-text-gap: 11;
+    -fx-text-fill: -sn-text-dim; -fx-font-size: 12.5px; -fx-cursor: hand;
+    -fx-text-overrun: ellipsis;
+}
+.music-nav-item .icon { -fx-background-color: #8795ad; }
+.music-nav-item:hover { -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: -sn-text; }
+.music-nav-item:hover .icon { -fx-background-color: -sn-text; }
+.music-nav-item:selected { -fx-background-color: -sn-select; -fx-text-fill: #f1faff; -fx-font-weight: 600; }
+.music-nav-item:selected .icon { -fx-background-color: #9bdcff; }
+.music-nav-item.drop-target { -fx-border-color: -sn-accent; -fx-background-color: rgba(77,184,255,0.18); }
+
+/* ---------------------------------------------------------------- header, import strip */
+.music-center { -fx-padding: 10 10 10 16; -fx-spacing: 10; }
+.music-header { -fx-min-height: 46; -fx-pref-height: 46; }
+.music-header .title { -fx-font-size: 19px; }
+.import-menu { -fx-padding: 4 6 4 10; }
+.import-strip {
+    -fx-background-color: rgba(77,184,255,0.13); -fx-border-color: rgba(77,184,255,0.42); -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 8 12 8 12;
+}
+.import-strip .progress-bar { -fx-pref-height: 10; }
+
+/* ---------------------------------------------------------------- covers */
+.artwork {
+    -fx-background-color: linear-gradient(to bottom right, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+    -fx-border-color: -sn-edge; -fx-border-radius: 8; -fx-background-radius: 8;
+}
+.artwork .icon.dim { -fx-background-color: rgba(255,255,255,0.16); }
+
+/* ---------------------------------------------------------------- track table */
+.track-table { -fx-fixed-cell-size: 30; }
+.track-table .table-cell { -fx-text-fill: #b4c0d2; -fx-padding: 0 8 0 8; -fx-alignment: CENTER_LEFT; }
+.track-table .title-cell { -fx-text-fill: -sn-text; }
+.track-table .number-cell { -fx-text-fill: -sn-text-faint; -fx-font-family: "Consolas", monospace; -fx-font-size: 11.5px; -fx-alignment: CENTER_RIGHT; }
+.track-table .numeric-column { -fx-alignment: CENTER_RIGHT; -fx-font-family: "Consolas", monospace; -fx-font-size: 11.5px; }
+.track-table .table-row-cell.playing .title-cell { -fx-text-fill: #8fd6ff; -fx-font-weight: 600; }
+.track-table .table-row-cell.playing { -fx-background-color: rgba(77,184,255,0.11); }
+.track-table .table-row-cell.playing:selected { -fx-background-color: -sn-select; }
+.track-table .table-row-cell.missing .table-cell { -fx-text-fill: -sn-text-faint; }
+.track-table .table-row-cell:filled:selected .table-cell { -fx-text-fill: white; }
+.track-table .table-row-cell.drop-target { -fx-border-color: -sn-accent transparent transparent transparent; -fx-border-width: 2 0 0 0; }
+.track-table .placeholder .label { -fx-text-alignment: center; }
+.favorite-button { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 3 5 3 5; }
+.favorite-button:hover .icon { -fx-background-color: -sn-text; }
+.favorite-button .icon.accent { -fx-background-color: #ff5d7a; }
+.table-row-cell:filled:selected .favorite-button .icon.dim { -fx-background-color: #8fb4d2; }
+
+/* ---------------------------------------------------------------- album / artist / playlist banner */
+.collection-header { -fx-spacing: 18; -fx-padding: 2 0 2 0; }
+.collection-name { -fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+.collection-header .heading { -fx-text-fill: -sn-accent; }
+.collection-header .separator { -fx-padding: 0 4 0 4; }
+
+/* ---------------------------------------------------------------- album grid */
+.album-grid { -fx-background-color: transparent; -fx-border-color: transparent; }
+.album-grid .list-cell, .album-grid .list-cell:odd, .album-grid .list-cell:filled:hover, .album-grid .list-cell:filled:selected,
+.album-grid:focused .list-cell:filled:selected {
+    -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0 0 6 0;
+}
+.album-tile { -fx-padding: 8; -fx-background-radius: 12; -fx-cursor: hand; }
+.album-tile:hover { -fx-background-color: rgba(255,255,255,0.09); }
+.album-tile-title { -fx-font-weight: 600; -fx-text-fill: -sn-text; }
+
+/* ---------------------------------------------------------------- artists / genres */
+.group-list .list-cell { -fx-padding: 7 12 7 12; }
+.group-name { -fx-font-size: 13px; -fx-text-fill: -sn-text; }
+.group-list .list-cell:filled:selected .group-name { -fx-text-fill: white; -fx-font-weight: 600; }
+.group-list .list-cell:filled:selected .caption { -fx-text-fill: #b9d9f0; }
+
+/* ---------------------------------------------------------------- queue */
+.queue-list .list-cell { -fx-padding: 5 8 5 6; }
+.queue-number { -fx-font-family: "Consolas", monospace; -fx-font-size: 11.5px; -fx-text-fill: -sn-text-faint; }
+.queue-title { -fx-font-size: 13px; -fx-text-fill: -sn-text; }
+.queue-time { -fx-font-family: "Consolas", monospace; -fx-font-size: 11.5px; -fx-text-fill: -sn-text-dim; }
+.queue-list .list-cell.played { -fx-opacity: 0.5; }
+.queue-list .list-cell.playing { -fx-background-color: rgba(77,184,255,0.14); }
+.queue-list .list-cell.playing .queue-title { -fx-text-fill: #8fd6ff; -fx-font-weight: 600; }
+.queue-list .list-cell.playing:selected { -fx-background-color: -sn-select; }
+.queue-list .list-cell.drop-target { -fx-border-color: -sn-accent transparent transparent transparent; -fx-border-width: 2 0 0 0; }
+.queue-list .placeholder .label { -fx-text-alignment: center; }
+
+/* ---------------------------------------------------------------- web searches */
+.web-search-list .list-cell { -fx-padding: 6 8 6 12; }
+.web-search-list .list-cell:filled:selected .caption { -fx-text-fill: #b9d9f0; }
+.web-search-list .placeholder .label { -fx-text-alignment: center; }
+
+/* ---------------------------------------------------------------- equalizer */
+.eq-curve { -fx-background-color: rgba(0,0,0,0.40); -fx-background-radius: 10; }
+.eq-sliders { -fx-padding: 6 4 0 4; }
+.eq-strip { -fx-padding: 0 2 0 2; }
+.eq-divider { -fx-padding: 0 14 0 10; }
+.eq-band-label { -fx-font-size: 10.5px; -fx-font-weight: 700; -fx-text-fill: -sn-text-dim; }
+.eq-slider .track { -fx-pref-width: 5; -fx-background-color: rgba(0,0,0,0.62); -fx-border-color: -sn-edge-in; }
+.eq-slider .thumb {
+    -fx-background-color: rgba(0,0,0,0.6),
+        linear-gradient(to bottom, #8d9ab0 0%, #39445a 40%, #49e8e2 45%, #49e8e2 55%, #39445a 60%, #6a778e 100%);
+    -fx-background-insets: 0, 1; -fx-background-radius: 4, 3;
+    -fx-pref-width: 24; -fx-pref-height: 14;
+}
+.eq-slider .axis { -fx-tick-length: 5; -fx-minor-tick-length: 0; }
+.eq-strip .readout { -fx-font-size: 11.5px; }
+
+/* ---------------------------------------------------------------- lyrics */
+.lyrics-page { -fx-padding: 4 0 0 0; }
+.lyrics-list { -fx-background-color: transparent; -fx-border-color: transparent; }
+.lyrics-list .list-cell, .lyrics-list .list-cell:odd, .lyrics-list .list-cell:filled:selected, .lyrics-list:focused .list-cell:filled:selected {
+    -fx-background-color: transparent; -fx-border-color: transparent;
+    -fx-font-size: 16px; -fx-text-fill: #8492a6; -fx-padding: 0 14 0 14; -fx-background-radius: 5;
+}
+.lyrics-list .list-cell.clickable { -fx-cursor: hand; }
+.lyrics-list .list-cell.clickable:filled:hover { -fx-background-color: rgba(255,255,255,0.07); -fx-text-fill: -sn-text; }
+.lyrics-list .list-cell.sung { -fx-text-fill: #556172; }
+.lyrics-list .list-cell.current {
+    -fx-text-fill: #ffffff; -fx-font-size: 19px; -fx-font-weight: 700;
+    -fx-background-color: linear-gradient(to right, rgba(77,184,255,0.30), rgba(77,184,255,0.0));
+}
+.lyrics-list .placeholder .label { -fx-text-fill: -sn-text-faint; -fx-font-size: 13px; }
+
+/* ---------------------------------------------------------------- statistics */
+.stat-tile { -fx-padding: 12 16 12 16; }
+.stat-value { -fx-font-family: "Segoe UI Light"; -fx-font-size: 30px; -fx-text-fill: -sn-cyan; }
+.rank-row { -fx-padding: 6 2 6 2; }
+.rank-number { -fx-font-family: "Consolas", monospace; -fx-font-size: 12px; -fx-text-fill: -sn-text-faint; }
+.rank-name { -fx-text-fill: -sn-text; -fx-font-weight: 600; }
+.rank-count { -fx-font-family: "Consolas", monospace; -fx-font-size: 11.5px; -fx-text-fill: -sn-text-dim; }
+.rank-bar-track { -fx-background-color: -sn-bg0; -fx-background-radius: 2; -fx-min-height: 3; -fx-pref-height: 3; -fx-max-height: 3; }
+.rank-bar { -fx-background-color: linear-gradient(to right, -sn-accent, -sn-cyan); -fx-background-radius: 2; -fx-min-height: 3; -fx-pref-height: 3; -fx-max-height: 3; }
+
+/* ---------------------------------------------------------------- now playing strip */
+.now-playing {
+    -fx-background-color: -sn-sheet; -fx-background-insets: 6 0 0 0; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-insets: 6 0 0 0; -fx-border-radius: 14;
+    -fx-padding: 16 16 10 14; -fx-spacing: 14;
+    -fx-min-height: 104; -fx-pref-height: 104; -fx-max-height: 104;
+}
+.now-title { -fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+.now-artist { -fx-font-size: 12px; -fx-text-fill: -sn-text-dim; }
+.now-playing .readout { -fx-font-size: 11.5px; }
+.now-playing .readout.faint { -fx-text-fill: -sn-text-faint; }
+.now-playing .icon-toggle:selected .icon { -fx-background-color: -sn-accent; }
+.now-playing .heart-toggle:selected { -fx-background-color: transparent; -fx-border-color: transparent; }
+.now-playing .heart-toggle:selected:hover { -fx-background-color: -sn-bg4; }
+.now-playing .heart-toggle:selected .icon { -fx-background-color: #ff5d7a; }
+.repeat-badge {
+    -fx-font-size: 8.5px; -fx-font-weight: 800; -fx-text-fill: -sn-accent-ink;
+    -fx-background-color: -sn-accent; -fx-background-radius: 6; -fx-padding: 0 3 0 3;
+    -fx-translate-x: 5; -fx-translate-y: 4;
+}
+.volume-slider .track { -fx-pref-height: 4; -fx-background-color: rgba(255,255,255,0.14); -fx-border-color: transparent; }
+.volume-slider .thumb { -fx-pref-width: 11; -fx-pref-height: 11; }
+.spectrum { -fx-background-color: rgba(0,0,0,0.40); -fx-background-radius: 10; }
+
+/* ---------------------------------------------------------------- inspector */
+.track-inspector { -fx-spacing: 9; }
+.inspector-title { -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: -sn-text; }
+.inspector-artist { -fx-font-size: 12.5px; -fx-text-fill: -sn-accent; }
+.inspector-details { -fx-padding: 8 0 0 0; -fx-border-color: -sn-line-soft transparent transparent transparent; }
+.inspector-name { -fx-font-size: 11px; -fx-text-fill: -sn-text-faint; }
+.inspector-value { -fx-font-size: 11.5px; -fx-text-fill: -sn-text; }
+.inspector-path { -fx-font-family: "Consolas", monospace; -fx-font-size: 10.5px; -fx-text-fill: -sn-text-dim; }
+.favorite-toggle.on { -fx-text-fill: #ff9fb0; -fx-border-color: rgba(255,93,122,0.55); }
+.favorite-toggle.on .icon { -fx-background-color: #ff5d7a; }
+
+/* ---------------------------------------------------------------- mini-player */
+.mini-player {
+    -fx-background-color: -sn-ink,
+        radial-gradient(center 0% 0%, radius 120%, rgba(52,140,255,0.42) 0%, rgba(52,140,255,0.0) 100%),
+        radial-gradient(center 100% 100%, radius 110%, rgba(140,92,255,0.34) 0%, rgba(140,92,255,0.0) 100%),
+        -sn-sheet;
+    -fx-border-color: -sn-edge; -fx-border-width: 1;
+    -fx-padding: 13 14 13 14;
+}
+.mini-player .readout { -fx-font-size: 11px; }
+.mini-play { -fx-background-color: rgba(77,184,255,0.30); -fx-border-color: -sn-accent-dim; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 7; }
+.mini-play:hover { -fx-background-color: rgba(77,184,255,0.48); }
+.mini-play .icon { -fx-background-color: #eaf7ff; }

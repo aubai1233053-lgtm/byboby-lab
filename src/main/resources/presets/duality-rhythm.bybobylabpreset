@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "duality-rhythm",
+  "name": "Duality - Rhythm",
+  "category": "Slipknot",
+  "description": "Saturated low-tuned rhythm aimed at the 2004 album: a fast gate, a boost, the Iron Forge amplifier, a post EQ and a limiter that keeps the low palm mutes even. Tune to drop B (B F# B E G# C#).",
+  "tags": ["slipknot", "vol. 3", "metal", "nu metal", "drop b", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -42, "attack": 0.5, "release": 45, "hold": 15, "range": -80 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 1, "tone": 6.5, "level": 8.5, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 85, "band1_gain": 2.5, "band1_q": 1.2, "band2_on": 1, "band2_freq": 380, "band2_gain": -4, "band2_q": 1.3, "band3_on": 1, "band3_freq": 1600, "band3_gain": 2.5, "band3_q": 1, "band4_on": 1, "band4_freq": 6000, "band4_gain": 1.5, "band4_q": 0.8 } },
+      { "type": "limiter", "enabled": true, "post": true, "params": { "threshold": -8, "ceiling": -4, "release": 60 } }
+    ],
+    "amp": { "enabled": true, "model": "metal", "params": { "gain": 8, "bass": 5.5, "mid": 4.5, "treble": 6.5, "presence": 6.5, "master": 5.5, "bright": 0, "depth": 7 } },
+    "cab": { "enabled": true, "model": "4x12-metal", "irPath": "", "micType": "Dynamic", "micPosition": 0.25, "micDistance": 0.1, "levelDb": -3 }
+  }
+}

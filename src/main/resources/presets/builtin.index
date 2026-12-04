@@ -1,0 +1,48 @@
+# Built-in presets in display order (one .bybobylabpreset resource per line).
+clean-studio.bybobylabpreset
+warm-blues.bybobylabpreset
+classic-rock.bybobylabpreset
+crunch.bybobylabpreset
+heavy-distortion.bybobylabpreset
+modern-metal.bybobylabpreset
+ambient-guitar.bybobylabpreset
+dreamy-chorus.bybobylabpreset
+lead-sustain.bybobylabpreset
+acoustic-simulation.bybobylabpreset
+funk-wah.bybobylabpreset
+fuzz-stoner.bybobylabpreset
+octave-riff.bybobylabpreset
+spring-surf.bybobylabpreset
+jet-flanger.bybobylabpreset
+shimmer-octave.bybobylabpreset
+bass-di.bybobylabpreset
+# Tones aimed at specific recordings, one category per artist.
+# Metallica
+master-of-puppets-rhythm.bybobylabpreset
+creeping-death-rhythm.bybobylabpreset
+seek-and-destroy-rhythm.bybobylabpreset
+one-heavy-rhythm.bybobylabpreset
+one-clean-intro.bybobylabpreset
+enter-sandman-rhythm.bybobylabpreset
+enter-sandman-wah-lead.bybobylabpreset
+sad-but-true-rhythm.bybobylabpreset
+nothing-else-matters-clean.bybobylabpreset
+fade-to-black-lead.bybobylabpreset
+# Megadeth
+holy-wars-rhythm.bybobylabpreset
+symphony-of-destruction-rhythm.bybobylabpreset
+tornado-of-souls-lead.bybobylabpreset
+# Slipknot
+duality-rhythm.bybobylabpreset
+psychosocial-rhythm.bybobylabpreset
+before-i-forget-rhythm.bybobylabpreset
+# Radiohead
+creep-verse-clean.bybobylabpreset
+creep-chorus-crunch.bybobylabpreset
+paranoid-android-heavy-riff.bybobylabpreset
+street-spirit-arpeggio.bybobylabpreset
+# Deftones
+my-own-summer-rhythm.bybobylabpreset
+change-rhythm.bybobylabpreset
+be-quiet-and-drive-rhythm.bybobylabpreset
+digital-bath-clean.bybobylabpreset

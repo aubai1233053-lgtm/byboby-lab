@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "street-spirit-arpeggio",
+  "name": "Street Spirit - Arpeggio",
+  "category": "Radiohead",
+  "description": "Bright, even clean for the continuous arpeggio of the 1995 album closer: compression, the Chime 30 amplifier kept below break-up, a quiet delay and a hall. E standard.",
+  "tags": ["radiohead", "the bends", "clean", "arpeggio", "bright"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -22, "ratio": 3, "attack": 10, "release": 180, "knee": 8, "makeup": 4 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 330, "feedback": 20, "mix": 12, "width": 70, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 55, "decay": 2.3, "damping": 45, "wet": 22, "dry": 100, "predelay": 20, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "vintage", "params": { "gain": 3.5, "bass": 4.5, "mid": 5, "treble": 6.5, "presence": 6, "master": 6.5, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-chime", "irPath": "", "micType": "Condenser", "micPosition": 0.3, "micDistance": 0.3, "levelDb": 0 }
+  }
+}

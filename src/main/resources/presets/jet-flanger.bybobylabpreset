@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "jet-flanger",
+  "name": "Jet Flanger",
+  "category": "Rock",
+  "description": "Crunch amplifier with a slow, resonant flanger sweeping after it for the classic jet-plane whoosh, plus a short delay.",
+  "tags": ["flanger", "jet", "crunch", "sweep"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 4, "tone": 5.5, "level": 6, "blend": 100 } },
+      { "type": "flanger", "enabled": true, "post": true, "params": { "rate": 0.22, "depth": 75, "feedback": 60, "manual": 35, "mix": 50 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 300, "feedback": 20, "mix": 12, "width": 60, "sync": 0, "division": 1 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 5.5, "bass": 5, "mid": 6, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": 0 }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "master-of-puppets-rhythm",
+  "name": "Master of Puppets - Rhythm",
+  "category": "Metallica",
+  "description": "Tight, scooped thrash rhythm aimed at the 1986 album: a low-drive boost in front of the Iron Forge amplifier, a British 4x12 and a post EQ with a deep cut around 650 Hz and lifted lows and highs. E standard, bridge pickup.",
+  "tags": ["metallica", "master of puppets", "metal", "thrash", "scooped", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -45, "attack": 0.5, "release": 55, "hold": 15, "range": -80 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 1, "tone": 6, "level": 8, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 90, "band1_gain": 3, "band1_q": 1, "band2_on": 1, "band2_freq": 650, "band2_gain": -6, "band2_q": 0.9, "band3_on": 1, "band3_freq": 3200, "band3_gain": 3, "band3_q": 1, "band4_on": 1, "band4_freq": 8000, "band4_gain": 1.5, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "metal", "params": { "gain": 7.5, "bass": 6, "mid": 3, "treble": 6.5, "presence": 6, "master": 5.5, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.25, "micDistance": 0.1, "levelDb": -3 }
+  }
+}

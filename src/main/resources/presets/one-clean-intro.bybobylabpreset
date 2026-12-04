@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "one-clean-intro",
+  "name": "One - Clean Intro",
+  "category": "Metallica",
+  "description": "Clean arpeggio tone aimed at the opening of the 1988 single: light compression, a slow shallow chorus and a hall on the Crystal Clean amplifier. Neck pickup, E standard.",
+  "tags": ["metallica", "and justice for all", "clean", "arpeggio", "chorus", "intro"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -20, "ratio": 3, "attack": 12, "release": 180, "knee": 8, "makeup": 4 } },
+      { "type": "chorus", "enabled": true, "post": true, "params": { "rate": 0.5, "depth": 35, "mix": 30, "width": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 50, "decay": 2, "damping": 50, "wet": 20, "dry": 100, "predelay": 20, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3, "bass": 5, "mid": 4.5, "treble": 6.5, "presence": 6, "master": 6, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.3, "micDistance": 0.3, "levelDb": 0 }
+  }
+}

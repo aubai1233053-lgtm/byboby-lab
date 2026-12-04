@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "funk-wah",
+  "name": "Funk Wah",
+  "category": "Funk",
+  "description": "Touch-sensitive wah that opens when you dig in, squeezed by a firm compressor, into a bright clean amplifier. Rock the pedal for manual sweeps.",
+  "tags": ["funk", "wah", "auto-wah", "clean", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -24, "ratio": 5, "attack": 5, "release": 120, "knee": 6, "makeup": 6 } },
+      { "type": "wah", "enabled": true, "post": false, "params": { "frequency": 420, "q": 6, "sensitivity": 70, "position": 30, "mix": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 30, "decay": 0.9, "damping": 50, "wet": 10, "dry": 100, "predelay": 6, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 4, "bass": 5, "mid": 6, "treble": 6.5, "presence": 6, "master": 6, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.2, "levelDb": 0 }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "warm-blues",
+  "name": "Warm Blues",
+  "category": "Blues",
+  "description": "Soft overdrive pushing a tweed-style amplifier that compresses and breaks up early; ribbon microphone and a spring reverb.",
+  "tags": ["blues", "warm", "lead", "break-up"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 3.5, "tone": 4.5, "level": 6.5, "blend": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 2, "size": 45, "decay": 1.8, "damping": 55, "wet": 20, "dry": 100, "predelay": 5, "width": 90 } }
+    ],
+    "amp": { "enabled": true, "model": "blues", "params": { "gain": 5.5, "bass": 5.5, "mid": 6.5, "treble": 5, "presence": 4.5, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x10-tweed", "irPath": "", "micType": "Ribbon", "micPosition": 0.4, "micDistance": 0.25, "levelDb": 0 }
+  }
+}

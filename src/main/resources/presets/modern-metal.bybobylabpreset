@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "modern-metal",
+  "name": "Modern Metal",
+  "category": "Metal",
+  "description": "Tight palm-mute machine: fast gate, a low-drive boost that tightens the low end, the Iron Forge amplifier and a post EQ that removes mud and adds bite.",
+  "tags": ["metal", "high gain", "tight", "gate"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -44, "attack": 0.5, "release": 60, "hold": 20, "range": -80 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 1.5, "tone": 6.5, "level": 8, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 80, "band1_gain": 2, "band1_q": 1.2, "band2_on": 1, "band2_freq": 320, "band2_gain": -3, "band2_q": 1.4, "band3_on": 1, "band3_freq": 2800, "band3_gain": 2.5, "band3_q": 1, "band4_on": 1, "band4_freq": 9000, "band4_gain": -2, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "metal", "params": { "gain": 7.5, "bass": 5.5, "mid": 4, "treble": 6.5, "presence": 6.5, "master": 5.5, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-metal", "irPath": "", "micType": "Dynamic", "micPosition": 0.25, "micDistance": 0.1, "levelDb": -3 }
+  }
+}

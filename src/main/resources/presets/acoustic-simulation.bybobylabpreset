@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "acoustic-simulation",
+  "name": "Acoustic Simulation",
+  "category": "Acoustic",
+  "description": "Makes an electric guitar suggest an acoustic one: no amplifier, the resonant Acoustic Body filter, an EQ that thins the low mids and adds string sparkle, gentle compression and a little room.",
+  "tags": ["acoustic", "unplugged", "clean", "strumming"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -22, "ratio": 3, "attack": 10, "release": 180, "knee": 10, "makeup": 5 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 110, "band1_gain": 2.5, "band1_q": 0.8, "band2_on": 1, "band2_freq": 350, "band2_gain": -3.5, "band2_q": 1.4, "band3_on": 1, "band3_freq": 2800, "band3_gain": 2, "band3_q": 1, "band4_on": 1, "band4_freq": 9000, "band4_gain": 4, "band4_q": 0.7 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 40, "decay": 1.3, "damping": 40, "wet": 14, "dry": 100, "predelay": 10, "width": 100 } }
+    ],
+    "amp": { "enabled": false, "model": "clean", "params": { "gain": 5, "bass": 5, "mid": 5, "treble": 5, "presence": 5, "master": 5, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "acoustic-body", "irPath": "", "micType": "Condenser", "micPosition": 0.3, "micDistance": 0.3, "levelDb": 3 }
+  }
+}

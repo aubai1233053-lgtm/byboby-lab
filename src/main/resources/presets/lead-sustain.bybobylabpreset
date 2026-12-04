@@ -1,0 +1,21 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "lead-sustain",
+  "name": "Lead Sustain",
+  "category": "Lead",
+  "description": "Singing lead: gate, a gain-riding sustainer and a mid-pushing overdrive into the Modern Drive amplifier, with delay and hall behind the notes.",
+  "tags": ["lead", "sustain", "solo", "gate", "delay"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -50, "attack": 1, "release": 140, "hold": 60, "range": -70 } },
+      { "type": "sustainer", "enabled": true, "post": false, "params": { "sustain": 7, "sensitivity": 5.5, "attack": 4, "release": 300, "output": -2 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 5.5, "tone": 6, "level": 6.5, "blend": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 420, "feedback": 38, "mix": 24, "width": 70, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 60, "decay": 2.6, "damping": 45, "wet": 20, "dry": 100, "predelay": 25, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "modernrock", "params": { "gain": 7, "bass": 5, "mid": 6.5, "treble": 6, "presence": 5.5, "master": 6, "bright": 0, "depth": 4 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.15, "levelDb": -1 }
+  }
+}

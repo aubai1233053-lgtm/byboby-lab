@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "enter-sandman-rhythm",
+  "name": "Enter Sandman - Rhythm",
+  "category": "Metallica",
+  "description": "Thick rhythm with fuller mids, aimed at the 1991 self-titled album: a boost into the Dual Saturator amplifier, a gentle low-mid cut after the cabinet and a short room. E standard.",
+  "tags": ["metallica", "black album", "metal", "thick", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 80, "hold": 25, "range": -75 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2, "tone": 5.5, "level": 7.5, "blend": 100 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 100, "band1_gain": 2, "band1_q": 1, "band2_on": 1, "band2_freq": 400, "band2_gain": -2, "band2_q": 1.2, "band3_on": 1, "band3_freq": 1800, "band3_gain": 2, "band3_q": 1, "band4_on": 1, "band4_freq": 7000, "band4_gain": -1.5, "band4_q": 0.7 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 28, "decay": 0.9, "damping": 55, "wet": 7, "dry": 100, "predelay": 8, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 6, "bass": 6, "mid": 5.5, "treble": 6, "presence": 5.5, "master": 5.5, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.12, "levelDb": -3.5 }
+  }
+}

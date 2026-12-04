@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "my-own-summer-rhythm",
+  "name": "My Own Summer - Rhythm",
+  "category": "Deftones",
+  "description": "Thick, saturated wall with the mids left in, aimed at the 1997 album: no boost, the Dual Saturator amplifier with the gain up and a post EQ. Tune to drop C# (C# G# C# F# A# D#).",
+  "tags": ["deftones", "around the fur", "metal", "alternative metal", "drop c#", "thick", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 80, "hold": 25, "range": -78 } },
+      { "type": "parametriceq", "enabled": true, "post": true, "params": { "band1_on": 1, "band1_freq": 95, "band1_gain": 2.5, "band1_q": 1.1, "band2_on": 1, "band2_freq": 500, "band2_gain": 1.5, "band2_q": 1, "band3_on": 1, "band3_freq": 2200, "band3_gain": 2, "band3_q": 1, "band4_on": 1, "band4_freq": 7500, "band4_gain": -2, "band4_q": 0.7 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 7, "bass": 6, "mid": 6, "treble": 5.5, "presence": 5.5, "master": 5.5, "bright": 0, "depth": 6.5 } },
+    "cab": { "enabled": true, "model": "4x12-modern", "irPath": "", "micType": "Dynamic", "micPosition": 0.32, "micDistance": 0.12, "levelDb": -2.5 }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "crunch",
+  "name": "Crunch",
+  "category": "Rock",
+  "description": "Chiming class-A style amplifier driven into power-stage break-up; cleans up when you play softly.",
+  "tags": ["crunch", "chime", "dynamic", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -18, "ratio": 2.5, "attack": 15, "release": 200, "knee": 10, "makeup": 3 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 30, "decay": 1.0, "damping": 50, "wet": 10, "dry": 100, "predelay": 8, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "vintage", "params": { "gain": 7, "bass": 4.5, "mid": 6, "treble": 6.5, "presence": 5.5, "master": 6.5, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-chime", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.2, "levelDb": 0 }
+  }
+}

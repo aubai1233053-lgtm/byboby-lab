@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "seek-and-destroy-rhythm",
+  "name": "Seek & Destroy - Rhythm",
+  "category": "Metallica",
+  "description": "Raw, mid-heavy crunch aimed at the 1983 debut album: a distortion pedal pushing the Brit Stack amplifier, with nothing after the cabinet. E standard.",
+  "tags": ["metallica", "kill em all", "metal", "thrash", "raw", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -48, "attack": 1, "release": 90, "hold": 30, "range": -75 } },
+      { "type": "distortion", "enabled": true, "post": false, "params": { "drive": 3.5, "tone": 6, "level": 6, "blend": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 6.5, "bass": 5, "mid": 7, "treble": 6.5, "presence": 6.5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.12, "levelDb": -3 }
+  }
+}

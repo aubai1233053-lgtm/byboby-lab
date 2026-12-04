@@ -1,0 +1,572 @@
+/* ==========================================================================================
+   Byboby-lab - Stage Glass theme
+
+   The window is a dark room lit by two soft stage lights (the "ambient" layers behind everything,
+   one colour scheme per workspace). Every surface is a sheet of glass in front of that light:
+   a faint white fill, a bright top edge that fades down the sides, and smoked wells for anything
+   that shows a signal. JavaFX cannot blur what is behind a node, so the light field itself is
+   kept smooth - glass over a smooth field looks the same as frosted glass.
+
+   Rules of the system
+     sheet   -sn-sheet fill + -sn-edge border     panels, bars, cards
+     well    -sn-bg0 fill + -sn-edge-in border    displays, meters, lists, text fields
+     pop     -sn-pop (opaque) + -sn-edge          menus, tooltips, dialogs: they are separate windows
+                                                  with nothing smooth behind them
+     glow    only on small things that are "on"   lamps, selected switches, the primary button
+
+   Do not put -fx-effect on large containers: an effect makes JavaFX re-render the whole container
+   whenever a meter inside it moves.
+
+   Workspace-specific rules live in music.css, guitar.css, recording.css, practice.css.
+   Canvas-drawn controls use the matching constants in com.bybobylab.ui.controls.Theme.
+   ========================================================================================== */
+
+.root {
+    -sn-ink: #05070d;                        /* the room */
+    -sn-bg0: rgba(2,4,10,0.55);              /* smoked well */
+    -sn-bg1: transparent;                    /* page: the light shows through */
+    -sn-bg2: rgba(255,255,255,0.055);        /* glass */
+    -sn-bg3: rgba(255,255,255,0.09);         /* raised glass */
+    -sn-bg4: rgba(255,255,255,0.14);         /* glass under the pointer */
+    -sn-pop: #141926;                        /* opaque surface for pop-up windows */
+    -sn-pop-hi: #1e2536;
+    -sn-line: rgba(255,255,255,0.14);
+    -sn-line-soft: rgba(255,255,255,0.075);
+    -sn-sheet: linear-gradient(to bottom, rgba(255,255,255,0.095) 0%, rgba(255,255,255,0.045) 38%, rgba(255,255,255,0.03) 100%);
+    -sn-sheet-hi: linear-gradient(to bottom, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.075) 100%);
+    -sn-edge: linear-gradient(to bottom, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 26%, rgba(255,255,255,0.045) 100%);
+    -sn-edge-in: linear-gradient(to bottom, rgba(0,0,0,0.60) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.15) 100%);
+    -sn-text: #f2f6fc;
+    -sn-text-dim: #a9b6ca;
+    -sn-text-faint: #6b7890;
+    -sn-accent: #4db8ff;
+    -sn-accent-dim: rgba(77,184,255,0.50);
+    -sn-accent-ink: #03121f;                 /* text on an accent-filled control */
+    -sn-select: linear-gradient(to right, rgba(77,184,255,0.36) 0%, rgba(77,184,255,0.16) 100%);
+    -sn-select-soft: rgba(77,184,255,0.16);
+    -sn-cyan: #49e8e2;
+    -sn-ember: #ffab4a;
+    -sn-ok: #3fdc94;
+    -sn-warn: #f7bd4a;
+    -sn-danger: #ff5567;
+    -sn-icon: #c3cfdf;
+
+    /* feed the palette into the default JavaFX derivations */
+    -fx-base: #1a2030;
+    -fx-background: #0a0d15;
+    -fx-control-inner-background: #0c1019;
+    -fx-control-inner-background-alt: #0f1420;
+    -fx-accent: #4db8ff;
+    -fx-default-button: #4db8ff;
+    -fx-focus-color: #4db8ff;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: #f2f6fc;
+    -fx-text-background-color: #f2f6fc;
+    -fx-text-inner-color: #f2f6fc;
+    -fx-selection-bar: #1d5a86;
+    -fx-selection-bar-non-focused: #1e2a3c;
+    -fx-mark-color: #c3cfdf;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12.5px;
+    -fx-background-color: -sn-ink;
+}
+
+/* ---------------------------------------------------------------- the light behind the glass */
+.app-stack { -fx-background-color: -sn-ink; }
+.ambient {
+    -fx-background-color:
+        radial-gradient(center 12% 0%, radius 75%, rgba(52,140,255,0.30) 0%, rgba(52,140,255,0.0) 100%),
+        radial-gradient(center 96% 100%, radius 70%, rgba(132,92,255,0.26) 0%, rgba(132,92,255,0.0) 100%),
+        radial-gradient(center 30% 110%, radius 55%, rgba(40,214,200,0.12) 0%, rgba(40,214,200,0.0) 100%);
+}
+/* MUSIC: cool blue and violet - a listening room at night */
+.ambient.ambient-music {
+    -fx-background-color:
+        radial-gradient(center 10% -5%, radius 78%, rgba(48,128,255,0.32) 0%, rgba(48,128,255,0.0) 100%),
+        radial-gradient(center 98% 104%, radius 72%, rgba(140,92,255,0.30) 0%, rgba(140,92,255,0.0) 100%),
+        radial-gradient(center 30% 112%, radius 55%, rgba(40,214,200,0.13) 0%, rgba(40,214,200,0.0) 100%);
+}
+/* GUITAR: valve glow from below, steel blue from above */
+.ambient.ambient-guitar, .ambient.ambient-presets {
+    -fx-background-color:
+        radial-gradient(center 64% 110%, radius 78%, rgba(255,132,44,0.32) 0%, rgba(255,132,44,0.0) 100%),
+        radial-gradient(center 2% -5%, radius 74%, rgba(52,124,255,0.30) 0%, rgba(52,124,255,0.0) 100%),
+        radial-gradient(center 102% 6%, radius 50%, rgba(255,84,110,0.12) 0%, rgba(255,84,110,0.0) 100%);
+}
+/* RECORDING: the red lamp over the door */
+.ambient.ambient-recording, .ambient.ambient-projects {
+    -fx-background-color:
+        radial-gradient(center 94% -4%, radius 70%, rgba(255,64,92,0.28) 0%, rgba(255,64,92,0.0) 100%),
+        radial-gradient(center -2% 104%, radius 80%, rgba(46,116,255,0.30) 0%, rgba(46,116,255,0.0) 100%),
+        radial-gradient(center 55% 120%, radius 45%, rgba(150,96,255,0.14) 0%, rgba(150,96,255,0.0) 100%);
+}
+/* PRACTICE: green and teal - keep going */
+.ambient.ambient-practice {
+    -fx-background-color:
+        radial-gradient(center 90% 104%, radius 76%, rgba(40,214,170,0.27) 0%, rgba(40,214,170,0.0) 100%),
+        radial-gradient(center 6% -5%, radius 72%, rgba(52,132,255,0.30) 0%, rgba(52,132,255,0.0) 100%),
+        radial-gradient(center 100% 0%, radius 40%, rgba(255,190,80,0.09) 0%, rgba(255,190,80,0.0) 100%);
+}
+/* SETTINGS: house lights */
+.ambient.ambient-settings {
+    -fx-background-color:
+        radial-gradient(center 50% -12%, radius 85%, rgba(120,150,200,0.24) 0%, rgba(120,150,200,0.0) 100%),
+        radial-gradient(center 100% 104%, radius 60%, rgba(70,110,190,0.18) 0%, rgba(70,110,190,0.0) 100%);
+}
+
+/* ---------------------------------------------------------------- text */
+.label { -fx-text-fill: -sn-text; }
+.title { -fx-font-family: "Segoe UI Semilight"; -fx-font-size: 24px; -fx-text-fill: -sn-text; }
+.subtitle { -fx-font-size: 14px; -fx-text-fill: -sn-text-dim; }
+.heading { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 10.5px; -fx-text-fill: -sn-text-dim; }
+.caption { -fx-font-size: 11.5px; -fx-text-fill: -sn-text-dim; }
+.faint { -fx-text-fill: -sn-text-faint; }
+.readout { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -sn-cyan; }
+.readout-large { -fx-font-family: "Consolas"; -fx-font-size: 20px; -fx-text-fill: -sn-text; }
+.form-label { -fx-text-fill: -sn-text-dim; }
+.text-ok { -fx-text-fill: -sn-ok; }
+.text-warn { -fx-text-fill: -sn-warn; }
+.text-danger { -fx-text-fill: -sn-danger; }
+.text-accent { -fx-text-fill: -sn-accent; }
+
+.chip {
+    -fx-background-color: rgba(255,255,255,0.07);
+    -fx-border-color: -sn-line;
+    -fx-border-radius: 20; -fx-background-radius: 20;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 10.5px; -fx-font-weight: 600;
+    -fx-text-fill: -sn-text-dim;
+}
+.chip.ok { -fx-text-fill: -sn-ok; -fx-border-color: rgba(63,220,148,0.45); -fx-background-color: rgba(63,220,148,0.10); }
+.chip.warn { -fx-text-fill: -sn-warn; -fx-border-color: rgba(247,189,74,0.45); -fx-background-color: rgba(247,189,74,0.10); }
+.chip.danger { -fx-text-fill: -sn-danger; -fx-border-color: rgba(255,85,103,0.50); -fx-background-color: rgba(255,85,103,0.10); }
+.chip.accent { -fx-text-fill: -sn-accent; -fx-border-color: -sn-accent-dim; -fx-background-color: rgba(77,184,255,0.10); }
+
+/* ---------------------------------------------------------------- icons */
+.icon { -fx-background-color: -sn-icon; }
+.icon.accent { -fx-background-color: -sn-accent; }
+.icon.danger { -fx-background-color: -sn-danger; }
+.icon.dim { -fx-background-color: -sn-text-faint; }
+
+/* ---------------------------------------------------------------- surfaces */
+.panel {
+    -fx-background-color: -sn-sheet;
+    -fx-border-color: -sn-edge;
+    -fx-border-radius: 14; -fx-background-radius: 14;
+    -fx-padding: 12;
+}
+.panel-flat { -fx-background-color: -sn-bg2; -fx-background-radius: 10; -fx-padding: 12; }
+.well {
+    -fx-background-color: -sn-bg0;
+    -fx-border-color: -sn-edge-in;
+    -fx-border-radius: 8; -fx-background-radius: 8;
+}
+.divider-h { -fx-background-color: -sn-line-soft; -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; }
+.divider-v { -fx-background-color: -sn-line-soft; -fx-min-width: 1; -fx-pref-width: 1; -fx-max-width: 1; }
+.workspace { -fx-background-color: transparent; -fx-padding: 10 8 6 8; }
+
+/* ---------------------------------------------------------------- buttons */
+.button, .toggle-button, .menu-button {
+    -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.06));
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -sn-edge;
+    -fx-border-radius: 8;
+    -fx-text-fill: -sn-text;
+    -fx-padding: 5 12 5 12;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+.button:hover, .toggle-button:hover, .menu-button:hover { -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.24), rgba(255,255,255,0.10)); }
+.button:pressed, .toggle-button:pressed { -fx-background-color: rgba(0,0,0,0.30); -fx-border-color: -sn-edge-in; }
+.button:focused, .toggle-button:focused, .menu-button:focused { -fx-border-color: -sn-accent-dim; }
+.button:disabled, .toggle-button:disabled, .menu-button:disabled { -fx-opacity: 0.42; }
+.button.primary {
+    -fx-background-color: linear-gradient(to bottom, #8fd6ff 0%, #4db8ff 46%, #2b93e6 100%);
+    -fx-border-color: linear-gradient(to bottom, rgba(255,255,255,0.85), rgba(255,255,255,0.10));
+    -fx-text-fill: -sn-accent-ink; -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(77,184,255,0.45), 12, 0, 0, 1);
+}
+.button.primary .icon { -fx-background-color: -sn-accent-ink; }
+.button.primary:hover { -fx-background-color: linear-gradient(to bottom, #b4e4ff 0%, #6cc6ff 46%, #3aa0ee 100%); }
+.button.primary:pressed { -fx-background-color: #2b93e6; -fx-effect: null; }
+.button.danger { -fx-text-fill: -sn-danger; }
+.button.flat { -fx-background-color: transparent; -fx-border-color: transparent; }
+.button.flat:hover { -fx-background-color: -sn-bg3; }
+.toggle-button:selected {
+    -fx-background-color: linear-gradient(to bottom, rgba(77,184,255,0.46), rgba(77,184,255,0.22));
+    -fx-border-color: linear-gradient(to bottom, rgba(170,224,255,0.95), rgba(77,184,255,0.45));
+    -fx-text-fill: #eaf7ff;
+}
+
+.icon-button, .icon-toggle {
+    -fx-background-color: transparent; -fx-border-color: transparent;
+    -fx-padding: 6; -fx-background-radius: 8; -fx-border-radius: 8;
+}
+.icon-button:hover, .icon-toggle:hover { -fx-background-color: -sn-bg4; }
+.icon-button:pressed { -fx-background-color: rgba(0,0,0,0.35); }
+.icon-button:focused, .icon-toggle:focused { -fx-border-color: -sn-accent-dim; }
+.icon-button:hover .icon, .icon-toggle:hover .icon { -fx-background-color: -sn-text; }
+.icon-toggle:selected { -fx-background-color: rgba(77,184,255,0.22); -fx-border-color: -sn-accent-dim; }
+.icon-toggle:selected .icon { -fx-background-color: -sn-accent; }
+
+.led-toggle {
+    -fx-background-color: rgba(0,0,0,0.34);
+    -fx-border-color: -sn-edge-in;
+    -fx-background-radius: 6; -fx-border-radius: 6;
+    -fx-text-fill: -sn-text-dim;
+    -fx-font-size: 10.5px; -fx-font-weight: 700;
+    -fx-padding: 3 8 3 8;
+    -fx-min-width: 26;
+}
+.led-toggle:hover { -fx-background-color: rgba(255,255,255,0.10); }
+.led-toggle:selected {
+    -fx-background-color: linear-gradient(to bottom, #7fd0ff, #2b93e6);
+    -fx-border-color: linear-gradient(to bottom, rgba(255,255,255,0.80), rgba(255,255,255,0.10));
+    -fx-text-fill: -sn-accent-ink;
+    -fx-effect: dropshadow(gaussian, rgba(77,184,255,0.60), 10, 0, 0, 0);
+}
+.led-toggle.mute:selected { -fx-background-color: linear-gradient(to bottom, #ffd98a, #e09a1c); -fx-text-fill: #241600; -fx-effect: dropshadow(gaussian, rgba(247,189,74,0.60), 10, 0, 0, 0); }
+.led-toggle.solo:selected { -fx-background-color: linear-gradient(to bottom, #8df2c3, #22b575); -fx-text-fill: #03200f; -fx-effect: dropshadow(gaussian, rgba(63,220,148,0.60), 10, 0, 0, 0); }
+.led-toggle.record:selected { -fx-background-color: linear-gradient(to bottom, #ff98a4, #e23348); -fx-text-fill: #2a0308; -fx-effect: dropshadow(gaussian, rgba(255,85,103,0.65), 10, 0, 0, 0); }
+
+/* ---------------------------------------------------------------- inputs */
+.text-field, .text-area, .password-field {
+    -fx-background-color: rgba(0,0,0,0.36);
+    -fx-border-color: -sn-edge-in; -fx-border-radius: 8; -fx-background-radius: 8;
+    -fx-text-fill: -sn-text; -fx-prompt-text-fill: -sn-text-faint;
+    -fx-highlight-fill: #1d5a86; -fx-highlight-text-fill: -sn-text;
+    -fx-padding: 5 9 5 9;
+}
+.text-field:focused, .text-area:focused, .password-field:focused { -fx-border-color: -sn-accent; -fx-background-color: rgba(0,0,0,0.46); }
+.text-area .content { -fx-background-color: transparent; }
+.search-field { -fx-background-radius: 16; -fx-border-radius: 16; -fx-padding: 5 13 5 13; }
+
+.combo-box, .choice-box {
+    -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.13), rgba(255,255,255,0.05));
+    -fx-border-color: -sn-edge; -fx-border-radius: 8; -fx-background-radius: 8;
+    -fx-padding: 1 2 1 4;
+}
+.combo-box:hover, .choice-box:hover { -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.20), rgba(255,255,255,0.09)); }
+.combo-box:focused, .choice-box:focused { -fx-border-color: -sn-accent-dim; }
+.combo-box .list-cell, .choice-box .label { -fx-text-fill: -sn-text; -fx-background-color: transparent; -fx-border-color: transparent; }
+.combo-box .arrow-button { -fx-background-color: transparent; }
+.combo-box .arrow, .choice-box .open-button .arrow { -fx-background-color: -sn-text-dim; }
+.combo-box-popup .list-view {
+    -fx-background-color: -sn-pop; -fx-border-color: -sn-edge; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 18, 0, 0, 6);
+}
+.combo-box-popup .list-view .list-cell { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -sn-text; -fx-padding: 5 10 5 10; -fx-background-radius: 6; }
+.combo-box-popup .list-view .list-cell:odd { -fx-background-color: transparent; }
+.combo-box-popup .list-view .list-cell:hover { -fx-background-color: -sn-bg4; }
+.combo-box-popup .list-view .list-cell:selected { -fx-background-color: -sn-select; -fx-text-fill: white; }
+.param-combo { -fx-font-size: 11px; -fx-min-width: 78; }
+
+.check-box, .radio-button { -fx-text-fill: -sn-text; }
+.check-box .box, .radio-button .radio { -fx-background-color: rgba(0,0,0,0.36); -fx-border-color: -sn-edge-in; -fx-border-radius: 5; -fx-background-radius: 5; }
+.radio-button .radio { -fx-border-radius: 10; -fx-background-radius: 10; }
+.check-box:hover .box, .radio-button:hover .radio { -fx-border-color: -sn-line; }
+.check-box:selected .box, .radio-button:selected .radio { -fx-border-color: -sn-accent; -fx-background-color: rgba(77,184,255,0.20); }
+.check-box:focused .box, .radio-button:focused .radio { -fx-border-color: -sn-accent; }
+.check-box:selected .mark { -fx-background-color: -sn-accent; }
+.radio-button:selected .dot { -fx-background-color: -sn-accent; }
+
+.spinner { -fx-background-color: rgba(0,0,0,0.36); -fx-border-color: -sn-edge-in; -fx-border-radius: 8; -fx-background-radius: 8; }
+.spinner .text-field { -fx-border-color: transparent; -fx-background-color: transparent; }
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button { -fx-background-color: rgba(255,255,255,0.09); }
+.spinner .increment-arrow-button { -fx-background-radius: 0 7 0 0; }
+.spinner .decrement-arrow-button { -fx-background-radius: 0 0 7 0; }
+.spinner .increment-arrow, .spinner .decrement-arrow { -fx-background-color: -sn-text-dim; }
+
+/* ---------------------------------------------------------------- sliders */
+.slider .track {
+    -fx-background-color: rgba(0,0,0,0.50);
+    -fx-border-color: -sn-edge-in; -fx-border-radius: 3; -fx-background-radius: 3;
+    -fx-pref-height: 4; -fx-pref-width: 4;
+}
+/* a glass bead */
+.slider .thumb {
+    -fx-background-color: rgba(0,0,0,0.55), radial-gradient(center 38% 30%, radius 80%, #ffffff 0%, #cfdcec 38%, #7f90a8 100%);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8; -fx-pref-width: 14; -fx-pref-height: 14;
+}
+.slider:hover .thumb { -fx-background-color: rgba(0,0,0,0.55), radial-gradient(center 38% 30%, radius 80%, #ffffff 0%, #e6eef8 45%, #97a8bf 100%); }
+.slider:focused .thumb { -fx-background-color: rgba(0,0,0,0.55), radial-gradient(center 38% 30%, radius 80%, #ffffff 0%, #9bdcff 40%, #2b93e6 100%); }
+.slider .axis { -fx-tick-label-fill: -sn-text-faint; }
+.slider .axis .axis-tick-mark, .slider .axis .axis-minor-tick-mark { -fx-stroke: rgba(255,255,255,0.16); }
+/* mixer fader: a clear cap with a lit index line, on a narrow slot */
+.fader .track { -fx-pref-width: 4; -fx-pref-height: 4; -fx-background-color: rgba(0,0,0,0.65); -fx-border-color: -sn-edge-in; }
+.fader .thumb {
+    -fx-background-color: rgba(0,0,0,0.6),
+        linear-gradient(to bottom, #8d9ab0 0%, #39445a 42%, #f4f9ff 47%, #f4f9ff 53%, #39445a 58%, #6a778e 100%);
+    -fx-background-insets: 0, 1; -fx-background-radius: 4, 3;
+}
+.fader:vertical .thumb { -fx-pref-width: 22; -fx-pref-height: 30; }
+.fader:horizontal .thumb { -fx-pref-width: 26; -fx-pref-height: 16;
+    -fx-background-color: rgba(0,0,0,0.6),
+        linear-gradient(to right, #8d9ab0 0%, #39445a 42%, #f4f9ff 47%, #f4f9ff 53%, #39445a 58%, #6a778e 100%); }
+.seek-slider .track { -fx-pref-height: 5; -fx-background-radius: 3; -fx-background-color: rgba(255,255,255,0.12); -fx-border-color: transparent; }
+.seek-slider .thumb { -fx-pref-width: 12; -fx-pref-height: 12; }
+
+.progress-bar .track { -fx-background-color: rgba(0,0,0,0.45); -fx-background-radius: 5; -fx-border-color: -sn-edge-in; -fx-border-radius: 5; }
+.progress-bar .bar { -fx-background-color: linear-gradient(to right, -sn-accent, -sn-cyan); -fx-background-radius: 4; -fx-background-insets: 1; -fx-padding: 3; }
+
+/* ---------------------------------------------------------------- lists, tables, trees */
+.list-view, .table-view, .tree-view, .tree-table-view {
+    -fx-background-color: rgba(0,0,0,0.24);
+    -fx-border-color: -sn-line-soft; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-background-insets: 0; -fx-padding: 1;
+}
+.list-view:focused, .table-view:focused, .tree-view:focused { -fx-border-color: -sn-line; }
+.list-cell, .table-row-cell, .tree-cell {
+    -fx-background-color: transparent; -fx-text-fill: -sn-text;
+    -fx-border-color: transparent transparent rgba(255,255,255,0.035) transparent;
+    -fx-padding: 0;
+}
+.list-cell { -fx-padding: 5 10 5 10; }
+.tree-cell { -fx-padding: 4 6 4 6; }
+.list-cell:odd, .table-row-cell:odd { -fx-background-color: rgba(255,255,255,0.018); }
+.list-cell:filled:hover, .table-row-cell:filled:hover, .tree-cell:filled:hover { -fx-background-color: rgba(255,255,255,0.075); }
+.list-cell:filled:selected, .table-row-cell:filled:selected, .tree-cell:filled:selected {
+    -fx-background-color: rgba(255,255,255,0.10); -fx-text-fill: white;
+}
+.list-view:focused .list-cell:filled:selected, .table-view:focused .table-row-cell:filled:selected, .tree-view:focused .tree-cell:filled:selected { -fx-background-color: -sn-select; }
+.table-view .column-header-background { -fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 9 9 0 0; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent rgba(255,255,255,0.05) -sn-line-soft transparent;
+    -fx-size: 30;
+}
+.table-view .column-header .label { -fx-text-fill: -sn-text-dim; -fx-font-size: 10.5px; -fx-font-weight: 700; -fx-alignment: CENTER_LEFT; -fx-padding: 0 8 0 8; }
+.table-view .table-cell { -fx-text-fill: -sn-text; -fx-padding: 6 8 6 8; -fx-border-color: transparent; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: white; }
+.table-view .placeholder .label, .list-view .placeholder .label { -fx-text-fill: -sn-text-faint; }
+.table-view .arrow { -fx-background-color: -sn-text-dim; }
+.table-view .corner { -fx-background-color: transparent; }
+.tree-cell .tree-disclosure-node .arrow { -fx-background-color: -sn-text-dim; }
+.nav-list { -fx-background-color: transparent; -fx-border-color: transparent; }
+.nav-list .list-cell, .nav-list .list-cell:odd { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 7 11 7 11; -fx-background-radius: 8; -fx-text-fill: -sn-text-dim; }
+.nav-list .list-cell:filled:hover { -fx-background-color: -sn-bg3; -fx-text-fill: -sn-text; }
+.nav-list .list-cell:filled:selected, .nav-list:focused .list-cell:filled:selected { -fx-background-color: -sn-select; -fx-text-fill: #eaf7ff; }
+
+/* ---------------------------------------------------------------- scroll bars */
+.scroll-pane { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-pane > .corner { -fx-background-color: transparent; }
+.scroll-bar { -fx-background-color: transparent; -fx-padding: 2; }
+.scroll-bar:vertical { -fx-pref-width: 11; }
+.scroll-bar:horizontal { -fx-pref-height: 11; }
+.scroll-bar .track { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: rgba(255,255,255,0.18); -fx-background-radius: 5; -fx-background-insets: 0; }
+.scroll-bar .thumb:hover { -fx-background-color: rgba(255,255,255,0.32); }
+.scroll-bar .thumb:pressed { -fx-background-color: -sn-accent-dim; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; -fx-pref-width: 0; -fx-pref-height: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+
+/* ---------------------------------------------------------------- tabs, split panes, separators */
+.tab-pane .tab-header-area { -fx-padding: 0 0 0 0; }
+.tab-pane .tab-header-background { -fx-background-color: transparent; -fx-border-color: transparent transparent -sn-line-soft transparent; }
+.tab-pane .tab {
+    -fx-background-color: transparent; -fx-background-insets: 0 2 4 2; -fx-background-radius: 8;
+    -fx-padding: 7 16 9 16; -fx-border-color: transparent; -fx-border-width: 0 0 2 0;
+}
+.tab-pane .tab .tab-label { -fx-text-fill: -sn-text-dim; -fx-font-weight: 600; }
+.tab-pane .tab:hover { -fx-background-color: rgba(255,255,255,0.07); }
+.tab-pane .tab:hover .tab-label { -fx-text-fill: -sn-text; }
+.tab-pane .tab:selected { -fx-background-color: rgba(77,184,255,0.14); -fx-border-color: transparent transparent -sn-accent transparent; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: #d9f0ff; }
+.tab-pane .tab .focus-indicator { -fx-border-color: transparent; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; -fx-padding: 12 0 0 0; }
+.split-pane { -fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; }
+.split-pane > .split-pane-divider { -fx-background-color: -sn-line-soft; -fx-padding: 0 1 0 1; }
+.split-pane > .split-pane-divider:hover { -fx-background-color: -sn-accent-dim; }
+.separator .line { -fx-border-color: -sn-line-soft; -fx-border-width: 1 0 0 0; }
+.separator:vertical .line { -fx-border-width: 0 0 0 1; }
+.titled-pane > .title { -fx-background-color: -sn-bg3; -fx-border-color: -sn-edge; -fx-background-radius: 8; -fx-border-radius: 8; }
+.titled-pane > .title > .arrow-button .arrow { -fx-background-color: -sn-text-dim; }
+.titled-pane > .content { -fx-background-color: -sn-bg2; -fx-border-color: -sn-line-soft; }
+
+/* ---------------------------------------------------------------- menus, tooltips, dialogs */
+.context-menu, .menu-button .context-menu {
+    -fx-background-color: -sn-pop; -fx-border-color: -sn-edge; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 5; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 18, 0, 0, 6);
+}
+.menu-item { -fx-padding: 6 14 6 10; -fx-background-radius: 6; }
+.menu-item .label { -fx-text-fill: -sn-text; }
+.menu-item:focused { -fx-background-color: -sn-select; }
+.menu-item:disabled .label { -fx-text-fill: -sn-text-faint; }
+.separator-menu-item .line, .context-menu .separator .line { -fx-border-color: -sn-line-soft; }
+.menu-button > .arrow-button > .arrow { -fx-background-color: -sn-text-dim; }
+.tooltip {
+    -fx-background-color: -sn-pop-hi; -fx-text-fill: -sn-text;
+    -fx-border-color: -sn-edge; -fx-border-radius: 8; -fx-background-radius: 8;
+    -fx-font-size: 11.5px; -fx-padding: 6 9 6 9;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 3);
+}
+/* dialogs are windows of their own: they carry their own light */
+.dialog-pane, .bybobylab-dialog {
+    -fx-background-color: -sn-ink,
+        radial-gradient(center 10% 0%, radius 90%, rgba(52,140,255,0.34) 0%, rgba(52,140,255,0.0) 100%),
+        radial-gradient(center 100% 100%, radius 80%, rgba(132,92,255,0.26) 0%, rgba(132,92,255,0.0) 100%);
+}
+.dialog-pane > .header-panel { -fx-background-color: rgba(255,255,255,0.06); -fx-border-color: transparent transparent -sn-line-soft transparent; }
+.dialog-pane > .header-panel .label { -fx-text-fill: -sn-text; -fx-font-size: 15px; -fx-font-weight: 600; }
+.dialog-pane > .content.label { -fx-text-fill: -sn-text; }
+.dialog-pane > .button-bar > .container { -fx-background-color: transparent; }
+
+/* ---------------------------------------------------------------- knobs and meters */
+.knob { -fx-padding: 2 4 2 4; }
+.knob:focused { -fx-background-color: rgba(77,184,255,0.10); -fx-background-radius: 8; }
+.knob-title { -fx-font-size: 9.5px; -fx-font-weight: 700; -fx-text-fill: -sn-text-dim; }
+.knob-readout { -fx-font-family: "Consolas"; -fx-font-size: 10px; -fx-text-fill: -sn-text; }
+.level-meter { -fx-border-color: rgba(0,0,0,0.75) rgba(255,255,255,0.08) rgba(255,255,255,0.14) rgba(255,255,255,0.08); -fx-border-width: 1; }
+
+/* ---------------------------------------------------------------- shell: top bar
+   The four shell sheets float: their painted area is inset from their layout bounds, and their padding
+   is the inset plus the inner margin. */
+.top-bar {
+    -fx-background-color: -sn-sheet;
+    -fx-background-insets: 6 8 0 8; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-insets: 6 8 0 8; -fx-border-radius: 14;
+    -fx-padding: 6 22 0 22; -fx-min-height: 50; -fx-pref-height: 50; -fx-max-height: 50;
+    -fx-alignment: CENTER_LEFT; -fx-spacing: 14;
+}
+.brand { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 17px; -fx-text-fill: -sn-text; }
+.brand-accent { -fx-fill: -sn-accent; }
+.brand-mark {
+    -fx-background-color: linear-gradient(to bottom right, #8fd6ff, #4db8ff 45%, #49e8e2);
+    -fx-background-radius: 4;
+    -fx-effect: dropshadow(gaussian, rgba(77,184,255,0.70), 10, 0, 0, 0);
+}
+.workspace-name { -fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: -sn-accent; }
+.status-item { -fx-spacing: 5; -fx-alignment: CENTER_LEFT; }
+.status-label { -fx-font-size: 9.5px; -fx-font-weight: 700; -fx-text-fill: -sn-text-faint; }
+.status-value { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -sn-text; }
+.status-dot { -fx-background-radius: 5; -fx-min-width: 9; -fx-min-height: 9; -fx-max-width: 9; -fx-max-height: 9; -fx-background-color: -sn-text-faint; }
+.status-dot.ok { -fx-background-color: -sn-ok; -fx-effect: dropshadow(gaussian, rgba(63,220,148,0.80), 8, 0, 0, 0); }
+.status-dot.warn { -fx-background-color: -sn-warn; -fx-effect: dropshadow(gaussian, rgba(247,189,74,0.80), 8, 0, 0, 0); }
+.status-dot.danger { -fx-background-color: -sn-danger; -fx-effect: dropshadow(gaussian, rgba(255,85,103,0.80), 8, 0, 0, 0); }
+.device-chip {
+    -fx-background-color: rgba(0,0,0,0.38); -fx-border-color: -sn-edge-in; -fx-border-radius: 9; -fx-background-radius: 9;
+    -fx-padding: 5 11 5 11; -fx-spacing: 8; -fx-alignment: CENTER_LEFT; -fx-cursor: hand;
+}
+.device-chip:hover { -fx-border-color: -sn-accent-dim; -fx-background-color: rgba(0,0,0,0.50); }
+
+/* ---------------------------------------------------------------- shell: navigation */
+.nav-rail {
+    -fx-background-color: -sn-sheet;
+    -fx-background-insets: 6 2 6 8; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-insets: 6 2 6 8; -fx-border-radius: 14;
+    -fx-padding: 14 7 14 13; -fx-spacing: 4;
+    -fx-min-width: 152; -fx-pref-width: 152;
+}
+.nav-rail.collapsed { -fx-min-width: 62; -fx-pref-width: 62; }
+.nav-button {
+    -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-width: 1;
+    -fx-background-radius: 10; -fx-border-radius: 10;
+    -fx-alignment: CENTER_LEFT; -fx-padding: 10 10 10 11; -fx-graphic-text-gap: 12;
+    -fx-text-fill: -sn-text-dim; -fx-font-size: 11px; -fx-font-weight: 700;
+    -fx-max-width: 100000;
+}
+.nav-button:hover { -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: -sn-text; }
+.nav-button:hover .icon { -fx-background-color: -sn-text; }
+.nav-button:selected {
+    -fx-background-color: linear-gradient(to right, rgba(77,184,255,0.40), rgba(77,184,255,0.10));
+    -fx-border-color: linear-gradient(to bottom, rgba(170,224,255,0.70), rgba(77,184,255,0.12));
+    -fx-text-fill: #f1faff;
+}
+.nav-button:selected .icon { -fx-background-color: #9bdcff; }
+
+/* ---------------------------------------------------------------- shell: transport */
+.transport-bar {
+    -fx-background-color: -sn-sheet;
+    -fx-background-insets: 0 8 6 8; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-insets: 0 8 6 8; -fx-border-radius: 14;
+    -fx-padding: 4 22 10 22; -fx-spacing: 14; -fx-alignment: CENTER_LEFT;
+    -fx-min-height: 64; -fx-pref-height: 64; -fx-max-height: 64;
+}
+.transport-button {
+    -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.17), rgba(255,255,255,0.06));
+    -fx-border-color: -sn-edge;
+    -fx-background-radius: 10; -fx-border-radius: 10;
+    -fx-min-width: 38; -fx-min-height: 34; -fx-padding: 0;
+    /* these buttons do not carry the "button" style class, so nothing else centres their icon */
+    -fx-alignment: CENTER; -fx-content-display: GRAPHIC_ONLY;
+}
+.transport-button:hover { -fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.27), rgba(255,255,255,0.11)); }
+.transport-button:pressed { -fx-background-color: rgba(0,0,0,0.35); -fx-border-color: -sn-edge-in; }
+.transport-button.play { -fx-min-width: 48; }
+.transport-button.play .icon { -fx-background-color: -sn-ok; }
+.transport-button.active { -fx-border-color: -sn-accent; -fx-background-color: rgba(77,184,255,0.22); -fx-effect: dropshadow(gaussian, rgba(77,184,255,0.55), 10, 0, 0, 0); }
+.transport-button.record .icon { -fx-background-color: #c23a49; }
+.transport-button.record:hover .icon { -fx-background-color: -sn-danger; }
+.transport-button.record.active { -fx-border-color: -sn-danger; -fx-background-color: rgba(255,85,103,0.22); -fx-effect: dropshadow(gaussian, rgba(255,85,103,0.70), 12, 0, 0, 0); }
+.transport-button.record.active .icon { -fx-background-color: -sn-danger; }
+.transport-button:disabled { -fx-opacity: 0.35; }
+.transport-time { -fx-font-family: "Consolas"; -fx-font-size: 15px; -fx-text-fill: -sn-cyan; }
+.transport-duration { -fx-font-family: "Consolas"; -fx-font-size: 11px; -fx-text-fill: -sn-text-faint; }
+.transport-title { -fx-font-size: 12.5px; -fx-text-fill: -sn-text; }
+.time-display {
+    -fx-background-color: rgba(0,0,0,0.45); -fx-border-color: -sn-edge-in;
+    -fx-border-radius: 9; -fx-background-radius: 9; -fx-padding: 4 12 4 12; -fx-alignment: CENTER; -fx-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- shell: inspector, banner, toast */
+.inspector {
+    -fx-background-color: -sn-sheet;
+    -fx-background-insets: 6 8 6 2; -fx-background-radius: 14;
+    -fx-border-color: -sn-edge; -fx-border-insets: 6 8 6 2; -fx-border-radius: 14;
+    -fx-padding: 7 9 7 3;
+    -fx-min-width: 282; -fx-pref-width: 282; -fx-max-width: 282;
+}
+.inspector-header { -fx-padding: 12 14 8 14; -fx-border-color: transparent transparent -sn-line-soft transparent; -fx-alignment: CENTER_LEFT; }
+.inspector-body { -fx-padding: 12 14 12 14; }
+.banner {
+    -fx-background-color: rgba(247,189,74,0.14); -fx-background-insets: 6 6 0 6; -fx-background-radius: 12;
+    -fx-border-color: rgba(247,189,74,0.42); -fx-border-insets: 6 6 0 6; -fx-border-radius: 12;
+    -fx-padding: 9 16 3 18; -fx-spacing: 10; -fx-alignment: CENTER_LEFT;
+}
+.banner.danger { -fx-background-color: rgba(255,85,103,0.16); -fx-border-color: rgba(255,85,103,0.50); }
+.banner.info { -fx-background-color: rgba(77,184,255,0.13); -fx-border-color: rgba(77,184,255,0.42); }
+.banner .label { -fx-text-fill: -sn-text; }
+.toast {
+    -fx-background-color: -sn-pop-hi; -fx-border-color: -sn-edge; -fx-border-radius: 12; -fx-background-radius: 12;
+    -fx-padding: 11 18 11 18; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 20, 0, 0, 6);
+}
+.toast .label { -fx-text-fill: -sn-text; }
+.toast.success { -fx-border-color: rgba(63,220,148,0.65); }
+.toast.warning { -fx-border-color: rgba(247,189,74,0.65); }
+.toast.error { -fx-border-color: -sn-danger; }
+
+/* ---------------------------------------------------------------- settings */
+.settings-section { -fx-spacing: 10; }
+.settings-page { -fx-spacing: 14; -fx-padding: 4 4 20 4; }
+.instruction-step { -fx-spacing: 10; -fx-alignment: TOP_LEFT; }
+.step-number {
+    -fx-background-color: rgba(77,184,255,0.16); -fx-border-color: -sn-accent-dim; -fx-border-radius: 11;
+    -fx-background-radius: 11; -fx-min-width: 22; -fx-min-height: 22; -fx-max-width: 22; -fx-max-height: 22;
+    -fx-alignment: CENTER; -fx-font-weight: 700; -fx-font-size: 11px; -fx-text-fill: -sn-accent;
+}
+.level-hint { -fx-font-size: 13px; -fx-font-weight: 600; }
+.placeholder-text { -fx-text-fill: -sn-text-faint; -fx-font-size: 13px; }
+
+/* ---------------------------------------------------------------- tuner (GUITAR overlay and PRACTICE panel) */
+.tuner .tuner-note { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 46px; -fx-text-fill: -sn-text; }
+.tuner-compact .tuner-note { -fx-font-size: 38px; }
+.tuner .tuner-note.held { -fx-text-fill: -sn-text-faint; }
+.tuner .tuner-octave { -fx-font-size: 15px; -fx-text-fill: -sn-text-dim; }
+.tuner .tuner-cents { -fx-font-family: "Consolas"; -fx-font-size: 15px; -fx-text-fill: -sn-text-dim; }
+.tuner .tuner-cents.in-tune { -fx-text-fill: -sn-ok; }
+.tuner .tuner-cents.close { -fx-text-fill: -sn-warn; }
+.tuner .tuner-cents.off { -fx-text-fill: -sn-danger; }
+.tuner .tuner-meter { -fx-background-radius: 10; -fx-border-radius: 10; }
+.tuner .tuner-string {
+    -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -sn-text-dim;
+    -fx-padding: 3 9 3 9; -fx-background-radius: 11; -fx-border-radius: 11;
+    -fx-background-color: rgba(255,255,255,0.05); -fx-border-color: -sn-line-soft;
+}
+.tuner .tuner-string.active { -fx-text-fill: -sn-warn; -fx-border-color: rgba(247,189,74,0.55); -fx-background-color: rgba(247,189,74,0.12); }
+.tuner .tuner-string.in-tune { -fx-text-fill: -sn-ok; -fx-border-color: rgba(63,220,148,0.60); -fx-background-color: rgba(63,220,148,0.14); }
+.tuner .tuner-suggestion { -fx-padding: 6 10 6 10; -fx-background-radius: 8; -fx-background-color: rgba(77,184,255,0.10); -fx-border-color: -sn-accent-dim; -fx-border-radius: 8; }
+.tuner-overlay .browser-panel { -fx-padding: 14 18 16 18; }

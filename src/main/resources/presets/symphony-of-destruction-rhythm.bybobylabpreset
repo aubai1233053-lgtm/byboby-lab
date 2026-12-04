@@ -1,0 +1,19 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "symphony-of-destruction-rhythm",
+  "name": "Symphony of Destruction - Rhythm",
+  "category": "Megadeth",
+  "description": "Chunky, mid-heavy riff tone aimed at the 1992 single: a boost, the Dual Saturator amplifier with the mids up and a short room. E standard.",
+  "tags": ["megadeth", "countdown to extinction", "metal", "chunky", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 80, "hold": 25, "range": -75 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2, "tone": 5.5, "level": 7.5, "blend": 100 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 30, "decay": 1, "damping": 55, "wet": 8, "dry": 100, "predelay": 10, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 5.5, "bass": 5.5, "mid": 6.5, "treble": 5.5, "presence": 5.5, "master": 5.5, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.12, "levelDb": -2.5 }
+  }
+}

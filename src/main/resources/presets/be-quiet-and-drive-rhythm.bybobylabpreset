@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "be-quiet-and-drive-rhythm",
+  "name": "Be Quiet and Drive - Rhythm",
+  "category": "Deftones",
+  "description": "Sustained chord wash aimed at the 1997 single: a boost into the Dual Saturator amplifier with the mids up, then a short delay and a hall that blur the chords together. Tune to drop C# (C# G# C# F# A# D#).",
+  "tags": ["deftones", "around the fur", "metal", "alternative metal", "drop c#", "wash", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 90, "hold": 30, "range": -75 } },
+      { "type": "overdrive", "enabled": true, "post": false, "params": { "drive": 2.5, "tone": 6, "level": 7.5, "blend": 100 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 300, "feedback": 22, "mix": 12, "width": 80, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 50, "decay": 1.9, "damping": 50, "wet": 12, "dry": 100, "predelay": 18, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "highgain", "params": { "gain": 6, "bass": 5.5, "mid": 6.5, "treble": 6, "presence": 5.5, "master": 5.5, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Dynamic", "micPosition": 0.3, "micDistance": 0.12, "levelDb": -3 }
+  }
+}

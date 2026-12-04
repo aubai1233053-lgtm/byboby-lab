@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "fuzz-stoner",
+  "name": "Fuzz Stoner",
+  "category": "Fuzz",
+  "description": "Thick two-stage fuzz into a stack with the low end turned up, ribbon microphone on a 4x12, a slow phaser and a dark hall. A gate tames the noise floor.",
+  "tags": ["fuzz", "stoner", "doom", "gate", "thick"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "noisegate", "enabled": true, "post": false, "params": { "threshold": -46, "attack": 1, "release": 180, "hold": 80, "range": -60 } },
+      { "type": "fuzz", "enabled": true, "post": false, "params": { "fuzz": 7.5, "tone": 4, "output": 5.5, "blend": 100 } },
+      { "type": "phaser", "enabled": true, "post": true, "params": { "rate": 0.25, "depth": 60, "feedback": 30, "stages": 1, "mix": 45 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 1, "size": 55, "decay": 2.2, "damping": 65, "wet": 16, "dry": 100, "predelay": 15, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "classicrock", "params": { "gain": 5.5, "bass": 7, "mid": 5.5, "treble": 5, "presence": 4.5, "master": 6, "bright": 0, "depth": 6 } },
+    "cab": { "enabled": true, "model": "4x12-british", "irPath": "", "micType": "Ribbon", "micPosition": 0.45, "micDistance": 0.2, "levelDb": -1 }
+  }
+}

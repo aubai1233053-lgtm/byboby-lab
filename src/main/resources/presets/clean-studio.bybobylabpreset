@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "clean-studio",
+  "name": "Clean Studio",
+  "category": "Clean",
+  "description": "Polished, even clean tone: light compression into a high-headroom amplifier, a condenser on an open 2x12 and a short room.",
+  "tags": ["clean", "studio", "rhythm"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -20, "ratio": 3, "attack": 12, "release": 180, "knee": 8, "makeup": 4 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 0, "size": 35, "decay": 1.2, "damping": 50, "wet": 16, "dry": 100, "predelay": 10, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3.5, "bass": 5, "mid": 5.5, "treble": 6, "presence": 5.5, "master": 6, "bright": 1, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.3, "micDistance": 0.3, "levelDb": 0 }
+  }
+}

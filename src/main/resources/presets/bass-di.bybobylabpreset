@@ -1,0 +1,18 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "bass-di",
+  "name": "Bass DI",
+  "category": "Bass",
+  "description": "For bass guitar: steady compression, the full-range Bass 400 amplifier with a little grit, an 8x10 cabinet and a limiter that catches slaps.",
+  "tags": ["bass", "di", "compressor", "limiter"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -24, "ratio": 4, "attack": 20, "release": 200, "knee": 8, "makeup": 4 } },
+      { "type": "limiter", "enabled": true, "post": true, "params": { "threshold": -8, "ceiling": -1, "release": 80 } }
+    ],
+    "amp": { "enabled": true, "model": "bass", "params": { "gain": 4.5, "bass": 6, "mid": 5, "treble": 5, "presence": 4, "master": 6, "bright": 0, "depth": 5 } },
+    "cab": { "enabled": true, "model": "8x10-bass", "irPath": "", "micType": "Dynamic", "micPosition": 0.35, "micDistance": 0.2, "levelDb": 0 }
+  }
+}

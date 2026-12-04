@@ -1,0 +1,20 @@
+{
+  "format": "bybobylab-preset",
+  "formatVersion": 1,
+  "id": "digital-bath-clean",
+  "name": "Digital Bath - Clean",
+  "category": "Deftones",
+  "description": "Dark, drifting clean aimed at the verses of the 2000 album track: compression, a slow shallow phaser, a long delay and an ambient reverb. Tune to drop C (C G C F A D).",
+  "tags": ["deftones", "white pony", "clean", "ambient", "drop c", "verse"],
+  "rig": {
+    "version": 1,
+    "pedals": [
+      { "type": "compressor", "enabled": true, "post": false, "params": { "threshold": -22, "ratio": 3, "attack": 12, "release": 200, "knee": 8, "makeup": 4 } },
+      { "type": "phaser", "enabled": true, "post": true, "params": { "rate": 0.15, "depth": 40, "feedback": 15, "stages": 1, "mix": 30 } },
+      { "type": "delay", "enabled": true, "post": true, "params": { "time": 450, "feedback": 35, "mix": 24, "width": 80, "sync": 0, "division": 1 } },
+      { "type": "reverb", "enabled": true, "post": true, "params": { "type": 3, "size": 70, "decay": 3.2, "damping": 55, "wet": 26, "dry": 100, "predelay": 25, "width": 100 } }
+    ],
+    "amp": { "enabled": true, "model": "clean", "params": { "gain": 3, "bass": 5.5, "mid": 5, "treble": 5.5, "presence": 5, "master": 6, "bright": 0, "depth": 3 } },
+    "cab": { "enabled": true, "model": "2x12-open", "irPath": "", "micType": "Condenser", "micPosition": 0.4, "micDistance": 0.3, "levelDb": 0 }
+  }
+}

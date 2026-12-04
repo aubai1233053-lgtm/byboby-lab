@@ -95,8 +95,8 @@ public:
         opened.sampleRate = double(device_.sampleRate);
         opened.outputChannels = int(device_.playback.channels);
         opened.inputChannels = duplex ? int(device_.capture.channels) : 0;
-        opened.outputName = device_.playback.name;
-        opened.inputName = duplex ? device_.capture.name : "";
+        opened.outputName = systemTextToUtf8(device_.playback.name);
+        opened.inputName = duplex ? systemTextToUtf8(device_.capture.name) : "";
         const double internalRate = double(device_.playback.internalSampleRate);
         opened.bufferFrames = int(double(device_.playback.internalPeriodSizeInFrames) * opened.sampleRate / std::max(1.0, internalRate) + 0.5);
         for (int i = 0; i < opened.inputChannels; ++i) opened.inputChannelNames.push_back("Input " + std::to_string(i + 1));
@@ -172,7 +172,7 @@ private:
         BackendDevice d;
         d.backend = kind_ == ma_backend_wasapi ? "wasapi" : "dsound";
         d.id = idToString(brief.id);
-        d.name = brief.name;
+        d.name = systemTextToUtf8(brief.name);  // DirectSound names come in the ANSI code page
         const bool input = type == ma_device_type_capture;
         d.isInput = input;
         d.isOutput = !input;

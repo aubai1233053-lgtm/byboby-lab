@@ -34,6 +34,17 @@ std::string narrow(const std::wstring& wide) {
     return s;
 }
 
+std::string systemTextToUtf8(const char* text) {
+    if (!text || !*text) return std::string();
+    const int len = int(std::strlen(text));
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, len, nullptr, 0) > 0) return std::string(text, size_t(len));
+    const int n = MultiByteToWideChar(CP_ACP, 0, text, len, nullptr, 0);
+    if (n <= 0) return std::string();
+    std::wstring w(size_t(n), L'\0');
+    MultiByteToWideChar(CP_ACP, 0, text, len, &w[0], n);
+    return narrow(w);
+}
+
 namespace {
 
 std::string lowerExtension(const std::string& path) {

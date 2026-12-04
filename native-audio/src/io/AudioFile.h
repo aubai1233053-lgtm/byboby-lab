@@ -16,6 +16,11 @@ namespace bybobylab {
 
 std::wstring widen(const std::string& utf8);
 std::string narrow(const std::wstring& wide);
+/// Text that Windows or a driver hands over as plain `char` (the "A" APIs such as DirectSoundEnumerateA,
+/// ASIO channel names and error messages) is in the system ANSI code page, not UTF-8 - "Intel(R)" arrives
+/// with the single byte 0xAE. Returns valid UTF-8 (plain ASCII included) unchanged, converts anything else
+/// from the ANSI code page.
+std::string systemTextToUtf8(const char* text);
 
 /// A seekable stream of interleaved 32-bit float frames.
 class AudioSource {

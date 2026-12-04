@@ -342,7 +342,7 @@ private:
                 std::string label = std::string(dir == 0 ? "Input " : "Output ") + std::to_string(c + 1);
                 if (drv->getChannelInfo(&info) == ASE_OK && info.name[0]) {
                     info.name[31] = 0;
-                    label = std::to_string(c + 1) + ": " + info.name;
+                    label = std::to_string(c + 1) + ": " + systemTextToUtf8(info.name);
                 }
                 (dir == 0 ? d.inputChannelNames : d.outputChannelNames).push_back(label);
             }
@@ -377,7 +377,8 @@ private:
         if (!drv->init(sta_.window())) {
             char msg[256] = {0};
             drv->getErrorMessage(msg);
-            return fail("ASIO driver '" + entry.name + "' failed to initialise" + (msg[0] ? std::string(": ") + msg : std::string()) +
+            msg[sizeof(msg) - 1] = 0;
+            return fail("ASIO driver '" + entry.name + "' failed to initialise" + (msg[0] ? ": " + systemTextToUtf8(msg) : std::string()) +
                         ". Check that the interface is connected and not in use by another application.");
         }
         BackendDevice description;

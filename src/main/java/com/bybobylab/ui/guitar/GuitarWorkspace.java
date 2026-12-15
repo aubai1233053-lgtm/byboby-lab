@@ -66,7 +66,8 @@ public final class GuitarWorkspace implements Workspace {
         UiClock clock = context.get(UiClock.class);
         EngineDescription d = context.engine().description();
 
-        browser = new PedalBrowser(d);
+        browser = new PedalBrowser(d, context.find(com.bybobylab.guitar.PluginLibrary.class).orElse(null), context.executors().io(),
+                context.find(com.bybobylab.guitar.PluginGuard.class).orElse(null));
         board = new PedalboardView(rig, clock, selection, browser, message -> shell.toast(message, Shell.ToastKind.WARNING));
         AmpPanel amp = new AmpPanel(rig, clock, selection);
         CabinetPanel cabinet = new CabinetPanel(rig, selection, new CabinetPanel.Services(shell::window, presets.impulseResponses(), context.engine(),

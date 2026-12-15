@@ -1,6 +1,7 @@
 #include "Rig.h"
 
 #include "../core/Dsp.h"
+#include "../plugins/PluginHost.h"
 
 namespace bybobylab {
 
@@ -56,6 +57,25 @@ std::unique_ptr<Rig> Rig::build(const json& desc, const ProcessContext& ctx, Ret
         for (const json& s : *slots) {
             if (int(rig->slots_.size()) >= kMaxSlots) break;
             const std::string type = s.value("type", std::string());
+            if (type == kPluginSlotType) {
+                // a hosted VST3 plugin: the instance lives in the plugin host, keyed by "instance"
+                std::unique_ptr<Slot> slot(new Slot());
+                slot->type = type;
+                std::string problem;
+                if (ctx.plugins) slot->fx = createPluginEffect(s.value("instance", std::string()), problem);
+                else problem = "plugins only run in the live guitar rig";
+                if (!slot->fx) {
+                    slot->fx = createPassThroughEffect();
+                    if (error.empty()) error = "A plugin pedal passes the signal through unchanged: " + problem;
+                }
+                slot->post = boolOr(s, "post", false);
+                const bool on = boolOr(s, "enabled", true);
+                slot->enabled.store(on);
+                slot->mix = on ? 1.0f : 0.0f;
+                slot->fx->prepare(ctx);
+                rig->slots_.push_back(std::move(slot));
+                continue;
+            }
             const EffectDesc* d = findEffectDesc(type);
             if (!d) {
                 error = "Unknown effect type: " + type;

@@ -74,6 +74,6 @@ public final class EngineStub implements InvocationHandler {
     /** A running device with the given number of input channels. */
     public static AudioStatus running(int inputChannels) {
         return new AudioStatus("running", "wasapi", false, "in", "out", "Test Interface", "Test Interface", 48000, 256, 5.3, inputChannels, 2, List.of(), List.of(),
-                4.0, 6.0, true, "", "", 0.05, 0, 100, false);
+                4.0, 6.0, true, "", "", 0.05, 0, 100, false, false);
     }
 }

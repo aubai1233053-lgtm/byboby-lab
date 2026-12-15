@@ -208,6 +208,43 @@ public interface AudioEngine extends AutoCloseable {
 
     void cancelOffline();
 
+    // ------------------------------------------------------------------ VST3 plugins
+    // A plugin instance is identified by the id of the rig pedal it belongs to. It runs only in the live guitar
+    // rig: a rig slot {"type":"plugin","instance":id} plays it once it is loaded. Everything here except
+    // pluginHostingAvailable is blocking (the plugin's own thread does the work) - call it from a worker.
+    // The defaults describe an engine without plugin hosting.
+
+    /** True when this engine can host VST3 plugins. */
+    default boolean pluginHostingAvailable() { return false; }
+
+    /** Blocking. Lists the VST3 effects in the standard folders plus {@code extraPaths} (.vst3 files or folders). */
+    default AudioTypes.PluginScan pluginScan(List<String> extraPaths) {
+        return new AudioTypes.PluginScan(List.of(), List.of(), "This version of Byboby-lab cannot load plugins");
+    }
+
+    /** Blocking. Creates (or replaces) the instance {@code id}; {@code stateBase64} may be empty. */
+    default AudioTypes.PluginLoadResult pluginLoad(String id, String path, String classId, String stateBase64) {
+        return AudioTypes.PluginLoadResult.failed("This version of Byboby-lab cannot load plugins");
+    }
+
+    /** Blocking. Closes an instance and its window. */
+    default void pluginUnload(String id) {}
+
+    /** Blocking. The instance's complete settings as base64, "" when there is no such instance. */
+    default String pluginGetState(String id) { return ""; }
+
+    /** Blocking. Restores settings written by {@link #pluginGetState}; returns "" or an error. */
+    default String pluginSetState(String id, String stateBase64) { return "This version of Byboby-lab cannot load plugins"; }
+
+    /** Blocking. Opens the plugin's own window (or brings it to the front); returns "" or an error. */
+    default String pluginShowEditor(String id) { return "This version of Byboby-lab cannot load plugins"; }
+
+    /** Blocking. */
+    default void pluginHideEditor(String id) {}
+
+    /** Every loaded instance. */
+    default List<AudioTypes.PluginInstanceStatus> pluginStatus() { return List.of(); }
+
     @Override
     void close();
 }

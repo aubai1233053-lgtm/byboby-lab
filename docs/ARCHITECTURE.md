@@ -25,8 +25,33 @@ connected by a thin JNI bridge.
 │            convolution cabinet · oversampling · filters · PitchDetector (tuner)                      │
 │  io/       AudioBackend: ASIO host · WASAPI / DirectSound (miniaudio) · decoders (miniaudio +        │
 │            Media Foundation) · WAV writer · MP3 encoder (Media Foundation)                           │
+│  plugins/  PluginHost: VST3 hosting on its own message-loop thread (SDK 3.8, MIT)                    │
 └─────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+## VST3 plugins in the rig
+
+Installed VST3 effects (TH-U, AmpliTube, ...) run as pedals of the live guitar rig.
+
+* **Instances live outside the rig.** `plugins/PluginHost` keeps each instance in a registry keyed by the id
+  of its rig pedal. A rig slot `{"type":"plugin","instance":id}` only refers to it, so rebuilding the rig
+  (a pedal added, another device opened) keeps the plugin, its sound and its settings.
+* **One plugin thread.** Everything VST3 reserves for the "UI thread" - loading modules, initialising
+  component and controller, state, `setupProcessing` / `setActive`, the editor windows - runs on one thread
+  with a Windows message loop. Control threads hand it work with `SendMessage` (dispatched even while a
+  plugin shows a modal dialog) and wait. The audio callback only calls `IAudioProcessor::process`.
+* **Audio on / off handshake.** Reconfiguring (sample-rate change, a plugin's `restartComponent`) first stops
+  the audio thread from entering the plugin with a `busy_` / `active_` pair of sequentially consistent
+  atomics, then reconfigures, then lets it in again. While off, the slot passes the signal through.
+* **Edits in the plugin's window** arrive as `performEdit` on the plugin thread and reach the processor
+  through a lock-free queue (`IParameterChanges` at the next block). Every edit, `setDirty` and
+  `restartComponent` also counts up a per-instance counter.
+* **Java** (`guitar/PluginInstances`, used by `RigService`) loads the instances before each `setRig`, hands
+  them the settings stored in their pedals when they differ (A/B, presets, undo), closes those no slot needs,
+  and every 0.7 s reads back the settings of instances whose counter moved into the live rig - so presets,
+  A/B and the stored rig hold what was set in the plugin window. `PluginLibrary` caches the scan.
+* Only the live rig runs plugins (`ProcessContext::plugins`); offline renders and session track rigs pass a
+  plugin slot through, because one instance cannot play in two places at once.
 
 ## Signal paths
 

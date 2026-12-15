@@ -335,4 +335,18 @@ class PresetServiceTest {
         assertEquals("Vintage 4x12", ImpulseResponseStore.displayName("/home/me/Vintage 4x12.flac"));
         assertEquals("", ImpulseResponseStore.displayName(""));
     }
+
+    @Test
+    void theImpulseResponseStoreListsALibraryInSubfoldersWithItsFolders() throws Exception {
+        ImpulseResponseStore store = presets.impulseResponses();
+        Path top = store.importFile(TestAudio.writeSineWav(dir.resolve("src").resolve("Top.wav"), 100, 0.5, 0.05, 48000, 1));
+        Path deep = TestAudio.writeSineWav(store.directory().resolve("Green 4x12").resolve("57 Mic").resolve("cone 1.wav"), 300, 0.5, 0.05, 48000, 1);
+        Files.writeString(store.directory().resolve("Green 4x12").resolve("readme.txt"), "not audio");
+        assertEquals(List.of(deep, top), store.list());
+        assertEquals(List.of("Green 4x12", "57 Mic"), store.folders(deep));
+        assertEquals(List.of(), store.folders(top));
+        assertEquals(List.of(), store.folders(dir.resolve("elsewhere.wav")));
+        assertEquals(deep, store.findByFileName("cone 1.wav").orElseThrow());
+        assertEquals(deep, store.importFile(deep));  // already in the store: used where it is
+    }
 }

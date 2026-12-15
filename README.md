@@ -9,7 +9,7 @@ Byboby-lab is a JavaFX desktop application (Java 21) on top of its own native C+
 | Workspace | What it does |
 |---|---|
 | **MUSIC** | Library (import files and folders, tags, artwork), albums / artists / genres / playlists / favourites / history, queue, shuffle, repeat, gapless playback, 10-band equalizer with presets, lyrics and synchronised `.lrc` lyrics, spectrum visualizer, waveform seek bar, listening statistics, mini-player; a song that is not in the library is looked up on Google or YouTube in your browser, with a history of those searches |
-| **GUITAR** | Live guitar through a virtual pedalboard (17 effects), 8 amplifier models and a convolution cabinet (10 built-in cabinets, 3 microphone types, your own impulse responses); 41 built-in presets - 24 of them aimed at the guitar tone of songs by Metallica, Megadeth, Slipknot, Radiohead and Deftones - plus your own, A/B compare, undo; a guitar tuner over the pedalboard (standard, E-flat, D standard and drop tunings down to Drop A, chromatic; mutes the guitar while you tune) |
+| **GUITAR** | Live guitar through a virtual pedalboard (17 effects), 8 amplifier models and a convolution cabinet (10 built-in cabinets, 3 microphone types, your own impulse responses); 41 built-in presets - 24 of them aimed at the guitar tone of songs by Metallica, Megadeth, Slipknot, Radiohead and Deftones - plus your own, A/B compare, undo; **your own VST3 plugins** (TH-U, AmpliTube, BIAS FX, Guitar Rig, ...) as pedals with their own windows, their settings kept in presets; a guitar tuner over the pedalboard (standard, E-flat, D standard and drop tunings down to Drop A, chromatic; mutes the guitar while you tune) |
 | **RECORDING** | Projects, multitrack timeline with waveforms, clip move / trim / split, loop and punch, count-in and metronome, takes, DI recording and re-amping, mixer with insert effects, WAV / MP3 export |
 | **PRACTICE** | Backing track from the library + guitar through the rig, independent levels and meters, A-B loop, speed 50-125 % with pitch preserved, takes with history; tuner; metronome and drum beats (10 synthesized patterns from rock beat to blast beat, fills); a looper with overdub and undo (up to 60 s, can follow the drums' bars) |
 | **PRESETS / PROJECTS / SETTINGS** | Preset browser, project browser, audio device configuration with input test and latency measurement |
@@ -20,6 +20,7 @@ Byboby-lab is a JavaFX desktop application (Java 21) on top of its own native C+
 |---|---|
 | **Built and tested on this machine** | Native engine: 52 automated tests. Java application: 199 automated tests (they include calls into the real engine). Full build, `dist\` folder and the packaged `Byboby-lab.exe` were produced and started. |
 | **Tested on real audio devices** | This PC's onboard output through WASAPI shared, WASAPI exclusive and DirectSound, and the installed "Realtek ASIO" driver (open, stream, close). Playback, gapless hand-over, the multitrack mixer and metering were run through the real output with the master muted. |
+| **VST3 plugins (2026-12-05)** | Tested by loading Overloud TH-U through the engine: scan (found TH-U, AmpliTube 5, BIAS FX 2, Guitar Rig 7, TONE3000, EdgeSound Pedalboard), load, processing a test signal, settings saved and restored, a sample-rate change, its window opened and drawn. Not done: playing a guitar through a plugin, and editing in a plugin's window by hand (picking up those edits is tested with a stand-in plugin). |
 | **Not verified - hardware was not available** | **Everything involving the Swissonic Audio 2**: the interface was never connected to the development PC. No guitar or microphone input was ever opened, so live monitoring, input metering, real latency, recording from an input, and device unplug / reconnect have not been tried on hardware. The tuner and the looper listen to that input, so they have never heard a real guitar either. |
 | **Not verified by ear** | Nobody has listened to the effects, amplifiers, cabinets or the 41 built-in presets. They pass signal-level tests (frequency response, harmonics, levels, stability) and are accepted by the engine, but their sound and level balance were set by calculation. That includes the 24 song tones: they were built from knowledge of the equipment on the records and level-matched by measurement, not compared with the records; the tunings in their descriptions were written from memory. Expect to adjust them. The same holds for the practice **drums**: the kit is synthesized and its level was set by measurement; nobody has listened to it. |
 | **Not verified by hand** | The interface was checked through rendered screenshots and tests of the logic behind it. Mouse work - drag and drop on the pedalboard and timeline, file dialogs, the mini-player window - was not operated by a person. The glass look was judged on those screenshots too: hover and pressed states, the fade between workspaces, pop-up menus, dialogs and the mini-player were styled but not seen. The web search was never carried out for real either: its history and the addresses it builds are tested, and Java reports that it can open the default browser on the development PC, but no browser window was opened from Byboby-lab. The **tuner** was checked only with computer-generated plucked notes (55 - 880 Hz, error under one cent) in automated tests - no real guitar was tuned with it. Nobody has recorded or overdubbed a loop with the **looper** by hand, and the delay between playing and hearing the loop or the drums was not measured. |
@@ -33,7 +34,7 @@ for the first build. No administrator rights and no system-wide installation are
 
 ```powershell
 # in the project folder
-powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1   # once: portable JDK 21, Maven, CMake, Ninja, clang, ASIO SDK, WiX -> .tools\
+powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1   # once: portable JDK 21, Maven, CMake, Ninja, clang, ASIO SDK, VST3 SDK, WiX -> .tools\
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1       # engine + tests + application -> dist\app
 powershell -ExecutionPolicy Bypass -File .\scripts\run.ps1         # start Byboby-lab
 ```
@@ -68,7 +69,8 @@ Your data: settings, library and presets are in `%APPDATA%\Byboby-lab\`, recordi
    (or SETTINGS > Audio).
 3. Press **Rescan devices**. If a device reports the name "Swissonic", the panel shows it and offers
    **Select it**; otherwise choose it from the lists by the name Windows shows.
-4. Driver type: **ASIO** if the Swissonic driver is listed there, otherwise **WASAPI Exclusive**.
+4. Driver type: **ASIO** if the Swissonic driver is listed there, otherwise **WASAPI Exclusive input, shared
+   output** (other programs, like a browser, stay audible; plain *WASAPI Exclusive* silences them).
 5. Choose the **guitar input channel**, the output pair, a sample rate (48 000 Hz) and the buffer preset
    **Low Latency**, then **Apply**.
 6. Follow **Input test and calibration** on the same page, then open GUITAR.
@@ -86,6 +88,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1            # native 
 powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1 -Devices   # also opens this PC's real devices, silently
 ```
 
+To run an installed plugin through the engine as well, set `BYBOBYLAB_TEST_PLUGIN` to its `.vst3` file and
+run `native-audio\build\bybobylab_tests.exe plugin` (`BYBOBYLAB_TEST_PLUGIN_WINDOW=<seconds>` also opens its
+window).
+
 ## Project layout
 
 ```
@@ -94,6 +100,7 @@ native-audio/           C++17 audio engine (CMake): DSP, devices, music player, 
   src/dsp/              effects, amplifier, cabinet convolution, rig, pitch detector (tuner)
   src/engine/           engine, music player, session, recorder, time stretching, offline render, drums, looper
   src/io/               ASIO host, WASAPI / DirectSound (miniaudio), decoders, WAV / MP3 writers
+  src/plugins/          VST3 plugin host (plugins as pedals of the live rig)
   tests/                native test suite
 src/main/java/com/bybobylab/
   app core audio database settings          foundation
@@ -140,6 +147,11 @@ CLAUDE.md               handover notes: state, decisions, open items, how to set
   a built-in model unless the same IR has been imported there.
 * On this PC's onboard sound, WASAPI exclusive mode at a 256-sample buffer lost audio once in a
   ten-second run; shared mode did not. What a given interface achieves has to be tried on it.
+* VST3 plugins play only in the live guitar rig (GUITAR, PRACTICE). Track effects in RECORDING and
+  re-amping pass a plugin pedal through unchanged. A plugin's latency is not compensated when a take is
+  aligned. Instruments and VST2 / AAX plugins are not supported. A preset with a plugin needs that plugin
+  (and its licence) installed on the PC that plays it. Plugins run inside Byboby-lab's process: one that
+  crashes closes Byboby-lab, which then switches that plugin off at the next start.
 
 ## Licences
 
@@ -149,7 +161,10 @@ Jackson (Apache 2.0), jaudiotagger (LGPL), SLF4J (MIT), miniaudio (public domain
 (public domain / MIT), nlohmann/json (MIT). The ASIO backend is built against the Steinberg ASIO SDK,
 which is downloaded by `bootstrap.ps1` and is offered under a proprietary licence or GPLv3 - see
 [docs/AUDIO_DRIVERS.md](docs/AUDIO_DRIVERS.md#asio-licensing-note) before distributing binaries. ASIO is
-a trademark of Steinberg Media Technologies GmbH.
+a trademark of Steinberg Media Technologies GmbH. Plugin hosting uses the interface headers and hosting
+helpers of the Steinberg VST3 SDK 3.8 (MIT licence), also downloaded by `bootstrap.ps1`; VST is a
+trademark of Steinberg Media Technologies GmbH. Plugins themselves are not part of Byboby-lab: each one is
+installed and licensed by its owner.
 
 Some built-in presets carry the name of a song and are filed under the name of the artist. The names
 only say which recorded guitar tone a preset aims at. Byboby-lab is not affiliated with or endorsed by any of

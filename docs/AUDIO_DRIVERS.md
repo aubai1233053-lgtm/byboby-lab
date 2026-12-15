@@ -7,6 +7,7 @@ assumes a device or a driver.
 | Driver type | What it is | Latency | Notes |
 |---|---|---|---|
 | **ASIO** | The interface manufacturer's own low-latency driver | Lowest | One driver provides input and output together. Needs the manufacturer's driver. |
+| **WASAPI Exclusive input, shared output** | Input reserved for Byboby-lab, output through the Windows mixer | Low in, medium out (about 10 ms) | Other programs (a browser, a tab player) can still be heard on the output. Tested 2026-12-05: Swissonic in at 48 kHz / Realtek out, 0 dropouts, while a second program played on the same output; in full exclusive mode that program got "device busy". |
 | **WASAPI Exclusive** | Windows' native API with the device reserved for Byboby-lab | Low | Works with the standard Windows USB audio driver. Other programs are silent on that device while Byboby-lab runs. |
 | **WASAPI Shared** | Windows' native API through the Windows mixer | Medium (about 10 ms per direction, driver dependent) | Other programs keep playing. Runs at the sample rate set in Windows. |
 | **DirectSound** | Legacy API | High | Compatibility fallback only. |
@@ -35,7 +36,8 @@ What is known and what is not:
 5. Driver type:
    * **ASIO** if the Swissonic driver appears in the ASIO driver list - this is normally the lowest-latency
      choice. Use **ASIO Control Panel** to open the driver's own settings.
-   * otherwise **WASAPI Exclusive** with the Swissonic input and output selected.
+   * otherwise **WASAPI Exclusive input, shared output** with the Swissonic input and output selected
+     (plain **WASAPI Exclusive** saves a few milliseconds but silences every other program on that output).
 6. Choose the guitar input channel (the socket the guitar is plugged into; use the INST / Hi-Z input or
    switch if the interface has one), a sample rate (48 000 Hz is a good default) and a buffer preset
    (**Low Latency** first), then **Apply**.

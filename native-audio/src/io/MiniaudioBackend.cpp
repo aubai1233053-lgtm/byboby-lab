@@ -58,6 +58,8 @@ public:
             return false;
         }
         const ma_share_mode share = (config.exclusive && kind_ == ma_backend_wasapi) ? ma_share_mode_exclusive : ma_share_mode_shared;
+        // the output may stay shared while the input is exclusive: other applications keep their sound
+        const ma_share_mode outShare = config.sharedOutput ? ma_share_mode_shared : share;
 
         ma_device_config c = ma_device_config_init(duplex ? ma_device_type_duplex : ma_device_type_playback);
         c.sampleRate = ma_uint32(config.sampleRate > 0 ? config.sampleRate : 0);
@@ -69,7 +71,7 @@ public:
         c.playback.pDeviceID = config.outputId.empty() ? nullptr : &outputId;
         c.playback.format = ma_format_f32;
         c.playback.channels = 0;
-        c.playback.shareMode = share;
+        c.playback.shareMode = outShare;
         if (duplex) {
             c.capture.pDeviceID = &inputId;
             c.capture.format = ma_format_f32;
@@ -86,7 +88,7 @@ public:
         closing_.store(false);
         const ma_result init = ma_device_init(&context_, &c, &device_);
         if (init != MA_SUCCESS) {
-            error = describeFailure(init, config, share == ma_share_mode_exclusive);
+            error = describeFailure(init, config, share == ma_share_mode_exclusive && (duplex || outShare == ma_share_mode_exclusive));
             callback_ = nullptr;
             return false;
         }

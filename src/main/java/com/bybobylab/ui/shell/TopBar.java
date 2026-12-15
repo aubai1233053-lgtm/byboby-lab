@@ -96,7 +96,7 @@ final class TopBar extends HBox {
             String mode = switch (s.backend()) {
                 case "asio" -> "ASIO";
                 case "dsound" -> "DIRECTSOUND";
-                default -> s.exclusive() ? "WASAPI EXCLUSIVE" : "WASAPI SHARED";
+                default -> s.exclusive() ? (s.sharedOutput() ? "WASAPI EXCL. IN / SHARED OUT" : "WASAPI EXCLUSIVE") : "WASAPI SHARED";
             };
             deviceDetail.setText(mode + (s.hasInput() ? "  •  " + s.inputChannels() + " IN / " + s.outputChannels() + " OUT" : "  •  OUTPUT ONLY")
                     + (fallback ? "  •  TEMPORARY" : ""));

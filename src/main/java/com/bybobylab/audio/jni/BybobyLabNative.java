@@ -110,5 +110,16 @@ public final class BybobyLabNative {
     public static native float offlineProgress();
     public static native void cancelOffline();
 
+    // ---- VST3 plugins (blocking, except pluginHostingCompiled) ----
+    public static native boolean pluginHostingCompiled();
+    public static native String pluginScan(String extraPathsJson);
+    public static native String pluginLoad(String id, String path, String classId, String stateBase64);
+    public static native void pluginUnload(String id);
+    public static native String pluginGetState(String id);
+    public static native String pluginSetState(String id, String stateBase64);
+    public static native String pluginShowEditor(String id);
+    public static native void pluginHideEditor(String id);
+    public static native String pluginStatus();
+
     public static native void shutdown();
 }

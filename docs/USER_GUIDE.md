@@ -44,8 +44,11 @@ Open **SETTINGS > Audio** (the device box in the top bar also leads there).
 3. **Driver type**
    * **ASIO** - needs the Swissonic driver from the manufacturer; one entry is input and output together.
      **ASIO Control Panel** opens the driver's own settings.
-   * **WASAPI Exclusive** - works with the standard Windows driver, low latency, Byboby-lab has the device to
-     itself.
+   * **WASAPI Exclusive input, shared output** - works with the standard Windows driver; the guitar input is
+     Byboby-lab's alone (low latency), the output goes through the Windows mixer, so a browser (Songsterr,
+     YouTube) or any other program can still be heard while you play. The usual choice without ASIO.
+   * **WASAPI Exclusive** - as above, but Byboby-lab also takes the output for itself: a few milliseconds less
+     delay, and **every other program is silent on that output** while Byboby-lab runs.
    * **WASAPI Shared** - other programs keep playing; higher latency; runs at the Windows sample rate.
    * **DirectSound** - only if nothing else works.
 4. Press **Apply**. The line below the buttons says "Running." or shows the reason it could not be opened.
@@ -118,6 +121,30 @@ Open **GUITAR**. The signal runs left to right:
 
 The inspector on the right explains the selected pedal and each of its controls.
 
+### Your own plugins (VST3)
+
+VST3 effects installed on the PC - amp simulators such as TH-U, AmpliTube, BIAS FX, Guitar Rig or TONE3000,
+and ordinary effect plugins - can sit on the board like any pedal.
+
+* **Add pedal** shows them at the top under **Plugins**. The first time, Byboby-lab looks in
+  `Program Files\Common Files\VST3` by itself; **Scan again** looks again after you install something.
+* Click a plugin to add it. Its own window opens: all its controls, presets, amps and cabinets are there.
+  **OPEN** on the pedal (or a double-click on it, or the inspector) brings the window back.
+* **Amp simulators replace the built-in amp and cabinet** (on by default): adding one switches
+  Byboby-lab's amplifier and cabinet off, so the guitar is not amplified twice. Click AMP or CAB on the board
+  to switch them on again - for example to use a plugin only as an effect.
+* What you set in the plugin's window is kept with the rig: it is saved in presets, in A / B and when
+  Byboby-lab closes, and a preset brings it back. It is not part of Ctrl+Z - undo leaves the plugin as it is.
+* Plugins run only in the live guitar rig (GUITAR and PRACTICE). Track effects in RECORDING and
+  re-amping pass a plugin pedal through unchanged.
+* A plugin needs its own licence and activation, exactly as in any other program. If the plugin's window
+  says DEMO or asks for activation, use its own licence button there.
+* **A plugin that crashes.** Plugins run inside Byboby-lab, so a plugin that crashes takes Byboby-lab down with
+  it. Byboby-lab notices this at the next start: that plugin is switched off (its pedal says NOT RUNNING and
+  passes the guitar through), a message names it, and Byboby-lab starts normally. Select the pedal and press
+  **Try it again** in the inspector once the plugin is repaired or updated; if it crashes again, it is switched
+  off again.
+
 ## 7. Creating amplifier tones
 
 * **Amplifier panel** (bottom left): pick a voice by category - Clean, Vintage, Blues, Classic Rock,
@@ -129,7 +156,9 @@ The inspector on the right explains the selected pedal and each of its controls.
   cone centre (bright) and edge (dark) with *Position*, away from the speaker with *Distance*, and set the
   *Level*. **Load impulse response...** uses your own IR file instead (WAV, AIFF or FLAC; any sample rate;
   mono or stereo, mixed to mono; the first half second is used). The file is copied into Byboby-lab's data
-  folder so presets keep working.
+  folder so presets keep working. The list button beside it shows every IR in that folder
+  (`%APPDATA%\Byboby-lab\impulse-responses`); a library copied there in subfolders (cabinet \ microphone \
+  file) appears as matching submenus.
 * For high-gain sounds put a **Noise Gate** first. For an acoustic-style sound switch the amplifier off
   and choose the *Acoustic Body* cabinet (the "Acoustic Simulation" preset does this).
 * **Presets:** the bar at the top shows the current preset; the arrows (or F5 / F6) step through them.

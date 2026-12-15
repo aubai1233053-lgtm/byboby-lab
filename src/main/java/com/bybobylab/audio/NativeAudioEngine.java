@@ -57,6 +57,7 @@ public final class NativeAudioEngine implements AudioEngine {
         j.put("inputId", config.inputId() == null ? "" : config.inputId());
         j.put("outputId", config.outputId() == null ? "" : config.outputId());
         j.put("exclusive", config.exclusive());
+        j.put("sharedOutput", config.sharedOutput());
         j.put("sampleRate", config.sampleRate());
         j.put("bufferFrames", config.bufferFrames());
         JsonNode r = Json.parse(BybobyLabNative.openDevice(j.toString()));
@@ -277,6 +278,47 @@ public final class NativeAudioEngine implements AudioEngine {
     @Override public float offlineProgress() { return BybobyLabNative.offlineProgress(); }
 
     @Override public void cancelOffline() { BybobyLabNative.cancelOffline(); }
+
+    // ------------------------------------------------------------------ VST3 plugins
+    @Override public boolean pluginHostingAvailable() { return !closed && BybobyLabNative.pluginHostingCompiled(); }
+
+    @Override
+    public AudioTypes.PluginScan pluginScan(List<String> extraPaths) {
+        com.fasterxml.jackson.databind.node.ArrayNode paths = Json.MAPPER.createArrayNode();
+        if (extraPaths != null) extraPaths.forEach(paths::add);
+        JsonNode r = Json.parse(BybobyLabNative.pluginScan(paths.toString()));
+        List<AudioTypes.PluginInfo> plugins = new ArrayList<>();
+        for (JsonNode p : r.path("plugins")) plugins.add(Json.convert(p, AudioTypes.PluginInfo.class));
+        List<AudioTypes.PluginFailure> failed = new ArrayList<>();
+        for (JsonNode f : r.path("failed")) failed.add(new AudioTypes.PluginFailure(f.path("path").asText(""), f.path("error").asText("")));
+        return new AudioTypes.PluginScan(plugins, failed, r.path("error").asText(""));
+    }
+
+    @Override
+    public AudioTypes.PluginLoadResult pluginLoad(String id, String path, String classId, String stateBase64) {
+        JsonNode r = Json.parse(BybobyLabNative.pluginLoad(id, path, classId == null ? "" : classId, stateBase64 == null ? "" : stateBase64));
+        if (!r.path("ok").asBoolean(false)) return AudioTypes.PluginLoadResult.failed(r.path("error").asText("The plugin could not be loaded"));
+        return new AudioTypes.PluginLoadResult(true, "", r.path("name").asText(""), r.path("vendor").asText(""), r.path("classId").asText(""),
+                r.path("latency").asInt(0), r.path("hasEditor").asBoolean(false), r.path("warning").asText(""));
+    }
+
+    @Override public void pluginUnload(String id) { if (!closed) BybobyLabNative.pluginUnload(id); }
+
+    @Override public String pluginGetState(String id) { return closed ? "" : BybobyLabNative.pluginGetState(id); }
+
+    @Override public String pluginSetState(String id, String stateBase64) { return BybobyLabNative.pluginSetState(id, stateBase64 == null ? "" : stateBase64); }
+
+    @Override public String pluginShowEditor(String id) { return BybobyLabNative.pluginShowEditor(id); }
+
+    @Override public void pluginHideEditor(String id) { if (!closed) BybobyLabNative.pluginHideEditor(id); }
+
+    @Override
+    public List<AudioTypes.PluginInstanceStatus> pluginStatus() {
+        if (closed) return List.of();
+        List<AudioTypes.PluginInstanceStatus> list = new ArrayList<>();
+        for (JsonNode i : Json.parse(BybobyLabNative.pluginStatus()).path("instances")) list.add(Json.convert(i, AudioTypes.PluginInstanceStatus.class));
+        return list;
+    }
 
     @Override
     public void close() {

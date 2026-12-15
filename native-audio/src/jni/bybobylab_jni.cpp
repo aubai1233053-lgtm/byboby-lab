@@ -10,6 +10,7 @@
 
 #include "engine/Engine.h"
 #include "io/AudioFile.h"
+#include "plugins/PluginHost.h"
 
 using bybobylab::Engine;
 
@@ -265,7 +266,26 @@ SN(jfloat, offlineProgress)(JNIEnv*, jclass) {
 }
 SN(void, cancelOffline)(JNIEnv*, jclass) { GUARD_VOID(engine().cancelOffline()) }
 
+// ---- VST3 plugins (all blocking except the status) ----
+SN(jboolean, pluginHostingCompiled)(JNIEnv*, jclass) { return bybobylab::pluginHostingCompiled() ? JNI_TRUE : JNI_FALSE; }
+SN(jstring, pluginScan)(JNIEnv* env, jclass, jstring extraPathsJson) { GUARD_STRING(bybobylab::pluginScanJson(toUtf8(env, extraPathsJson))) }
+SN(jstring, pluginLoad)(JNIEnv* env, jclass, jstring id, jstring path, jstring classId, jstring state) {
+    GUARD_STRING(bybobylab::pluginLoad(toUtf8(env, id), toUtf8(env, path), toUtf8(env, classId), toUtf8(env, state), engine().sampleRate(), Engine::kMaxBlock))
+}
+SN(void, pluginUnload)(JNIEnv* env, jclass, jstring id) { GUARD_VOID(bybobylab::pluginUnload(toUtf8(env, id))) }
+SN(jstring, pluginGetState)(JNIEnv* env, jclass, jstring id) { GUARD_STRING(bybobylab::pluginGetState(toUtf8(env, id))) }
+SN(jstring, pluginSetState)(JNIEnv* env, jclass, jstring id, jstring state) { GUARD_STRING(bybobylab::pluginSetState(toUtf8(env, id), toUtf8(env, state))) }
+SN(jstring, pluginShowEditor)(JNIEnv* env, jclass, jstring id) { GUARD_STRING(bybobylab::pluginShowEditor(toUtf8(env, id))) }
+SN(void, pluginHideEditor)(JNIEnv* env, jclass, jstring id) { GUARD_VOID(bybobylab::pluginHideEditor(toUtf8(env, id))) }
+SN(jstring, pluginStatus)(JNIEnv* env, jclass) { GUARD_STRING(bybobylab::pluginStatusJson()) }
+
 SN(void, shutdown)(JNIEnv*, jclass) {
-    std::lock_guard<std::mutex> lk(g_engineMutex);
-    g_engine.reset();
+    {
+        std::lock_guard<std::mutex> lk(g_engineMutex);
+        g_engine.reset();  // closes the device; the rig lets go of its plugins
+    }
+    try {
+        bybobylab::pluginShutdown();  // plugins are closed on their own thread, after the audio has stopped
+    } catch (...) {
+    }
 }

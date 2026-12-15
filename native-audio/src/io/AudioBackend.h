@@ -33,6 +33,9 @@ struct DeviceConfig {
     std::string inputId;   // empty = no input (output-only stream)
     std::string outputId;  // empty = system default output
     bool exclusive = false;
+    /// WASAPI with `exclusive`: only the input is taken exclusively; the output stays shared, so other
+    /// applications (a browser, a tab player) can still be heard on it.
+    bool sharedOutput = false;
     int sampleRate = 0;    // 0 = device default
     int bufferFrames = 0;  // 0 = backend default
 };

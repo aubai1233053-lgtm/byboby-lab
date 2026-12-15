@@ -278,7 +278,7 @@ final class InputPanel extends HBox {
         return switch (s.backend()) {
             case "asio" -> "ASIO";
             case "dsound" -> "DirectSound";
-            default -> s.exclusive() ? "WASAPI exclusive" : "WASAPI shared";
+            default -> s.exclusive() ? (s.sharedOutput() ? "WASAPI exclusive in, shared out" : "WASAPI exclusive") : "WASAPI shared";
         };
     }
 

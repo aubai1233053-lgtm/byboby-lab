@@ -124,6 +124,23 @@ public abstract class AbstractRigTarget implements RigTarget {
     }
 
     @Override
+    public String addPluginPedal(RigModel.PluginRef plugin, boolean post, int sectionIndex) {
+        if (!supportsPlugins() || plugin == null || plugin.path == null || plugin.path.isBlank()) return null;
+        String id;
+        synchronized (lock) {
+            if (rig.pedals.size() >= description.maxSlots()) return null;
+            remember(null);
+            Pedal p = RigModel.newPluginPedal(plugin);
+            insert(p, post, sectionIndex);
+            id = p.id;
+            onStructure();
+            onEdited();
+        }
+        fireChanged();
+        return id;
+    }
+
+    @Override
     public String duplicatePedal(String pedalId) {
         String id;
         synchronized (lock) {
@@ -311,7 +328,8 @@ public abstract class AbstractRigTarget implements RigTarget {
             Snapshot target = from.pop();
             to.push(new Snapshot(rig, captureMeta()));  // the current model becomes history; it is replaced below
             RigModel before = rig;
-            rig = target.rig();
+            rig = target.rig().copy();
+            keepPluginSettings(before, rig);
             restoreMeta(target.meta());
             history.lastKey = null;
             onReplaced(before);
@@ -393,12 +411,41 @@ public abstract class AbstractRigTarget implements RigTarget {
         return copy;
     }
 
-    /** True when both rigs have the same pedals of the same types in the same sections and order. */
+    /**
+     * Settings made inside a plugin's own window are not part of Byboby-lab's undo history: undo / redo keep
+     * what the plugin has now for every plugin pedal that is in both rigs.
+     */
+    private static void keepPluginSettings(RigModel from, RigModel to) {
+        for (Pedal p : to.pedals) {
+            if (!p.hostsPlugin() || p.plugin == null) continue;
+            for (Pedal q : from.pedals)
+                if (q.id.equals(p.id) && q.hostsPlugin() && p.plugin.samePlugin(q.plugin)) p.plugin.state = q.plugin.state;
+        }
+    }
+
+    /**
+     * Stores settings a plugin reports for one of its pedals: no undo step, no engine call (the plugin already
+     * has them). Returns false when nothing changed. Lock held.
+     */
+    protected final boolean storePluginState(String pedalId, String state) {
+        Pedal p = pedal(pedalId);
+        if (p == null || !p.hostsPlugin() || p.plugin == null || state == null || state.isEmpty() || state.equals(p.plugin.state)) return false;
+        p.plugin.state = state;
+        for (Snapshot s : history.undo) keepPluginSettings(rig, s.rig());  // undo must not bring back older plugin settings
+        for (Snapshot s : history.redo) keepPluginSettings(rig, s.rig());
+        return true;
+    }
+
+    /**
+     * True when both rigs have the same pedals of the same types in the same sections and order (and, for
+     * plugin pedals, the same plugin under the same id - the engine keys plugin instances by pedal id).
+     */
     protected static boolean sameStructure(RigModel a, RigModel b) {
         if (a.pedals.size() != b.pedals.size()) return false;
         for (int i = 0; i < a.pedals.size(); i++) {
             Pedal x = a.pedals.get(i), y = b.pedals.get(i);
             if (!x.type.equals(y.type) || x.post != y.post) return false;
+            if (x.hostsPlugin() && (!x.id.equals(y.id) || x.plugin == null || !x.plugin.samePlugin(y.plugin))) return false;
         }
         return true;
     }

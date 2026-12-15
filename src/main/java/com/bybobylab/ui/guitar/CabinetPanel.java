@@ -29,6 +29,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ToggleButton;
@@ -240,13 +241,29 @@ final class CabinetPanel extends VBox {
     private void fillStored() {
         List<Path> files = services.store().list();
         stored.getItems().clear();
+        // Files in subfolders of the store (an IR library: cabinet \ microphone \ file) go into matching submenus.
+        java.util.Map<String, Menu> menus = new java.util.HashMap<>();
         for (Path file : files) {
             MenuItem item = new MenuItem(ImpulseResponseStore.displayName(file.toString()));
+            item.setMnemonicParsing(false);
             item.setOnAction(e -> target.editCabinet(null, c -> {
                 c.irPath = file.toString();
                 c.enabled = true;
             }));
-            stored.getItems().add(item);
+            javafx.collections.ObservableList<MenuItem> parent = stored.getItems();
+            String key = "";
+            for (String folder : services.store().folders(file)) {
+                key = key + "\\" + folder;
+                Menu menu = menus.get(key);
+                if (menu == null) {
+                    menu = new Menu(folder);
+                    menu.setMnemonicParsing(false);
+                    menus.put(key, menu);
+                    parent.add(menu);
+                }
+                parent = menu.getItems();
+            }
+            parent.add(item);
         }
         if (files.isEmpty()) {
             MenuItem none = new MenuItem("No impulse responses loaded yet");

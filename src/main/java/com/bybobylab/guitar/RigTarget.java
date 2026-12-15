@@ -45,6 +45,25 @@ public interface RigTarget {
         return addPedal(type, post, -1);
     }
 
+    /** True when VST3 plugins can be added (only the live rig runs them). */
+    default boolean supportsPlugins() { return false; }
+
+    /**
+     * Adds a VST3 plugin as a pedal, with its default settings.
+     *
+     * @return the id of the new pedal, or null when the board is full or plugins are not supported here
+     */
+    default String addPluginPedal(RigModel.PluginRef plugin, boolean post, int sectionIndex) { return null; }
+
+    /** Opens the plugin's own window for a plugin pedal. Problems are reported to the target's notice listeners. */
+    default void openPluginWindow(String pedalId) {}
+
+    /** Why the plugin of a plugin pedal is not running (it crashed the program, is not installed, ...), or "" when it runs. */
+    default String pluginProblem(String pedalId) { return ""; }
+
+    /** Tries to start the plugin of a plugin pedal again (also one that was switched off after a crash). */
+    default void retryPlugin(String pedalId) {}
+
     /** Inserts a copy of a pedal right after it; returns the id of the copy, or null. */
     String duplicatePedal(String pedalId);
 

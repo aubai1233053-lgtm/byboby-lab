@@ -65,24 +65,45 @@ public final class ImpulseResponseStore {
         throw new IOException("Could not find a free file name for " + fileName);
     }
 
-    /** Every impulse response in the store, by name. */
+    /**
+     * Every impulse response in the store, including those in subfolders (an IR library copied in as
+     * "Cabinet\Microphone\file.wav"), sorted by their path inside the store.
+     */
     public List<Path> list() {
         if (!Files.isDirectory(directory)) return List.of();
-        try (Stream<Path> files = Files.list(directory)) {
-            List<Path> result = new ArrayList<>(files.filter(Files::isRegularFile)
-                    .filter(f -> EXTENSIONS.stream().anyMatch(f.getFileName().toString().toLowerCase(Locale.ROOT)::endsWith)).toList());
-            result.sort((a, b) -> a.getFileName().toString().compareToIgnoreCase(b.getFileName().toString()));
+        try (Stream<Path> files = Files.walk(directory)) {
+            List<Path> result = new ArrayList<>(files.filter(Files::isRegularFile).filter(ImpulseResponseStore::supported).toList());
+            result.sort((a, b) -> directory.relativize(a).toString().compareToIgnoreCase(directory.relativize(b).toString()));
             return result;
-        } catch (IOException e) {
+        } catch (IOException | java.io.UncheckedIOException e) {
             return List.of();
         }
     }
 
-    /** A stored impulse response with the given file name, if there is one (used to relink imported presets). */
+    /** The subfolders between the store and a stored file ("Cabinet", "Microphone"); empty for a file at the top. */
+    public List<String> folders(Path file) {
+        if (!contains(file)) return List.of();
+        Path parent = directory.relativize(file.toAbsolutePath().normalize()).getParent();
+        List<String> names = new ArrayList<>();
+        if (parent != null) for (Path part : parent) names.add(part.toString());
+        return names;
+    }
+
+    /**
+     * A stored impulse response with the given file name, if there is one (used to relink imported presets).
+     * A file at the top of the store wins; otherwise the first match in a subfolder is used.
+     */
     public Optional<Path> findByFileName(String fileName) {
         if (fileName == null || fileName.isBlank()) return Optional.empty();
-        Path candidate = directory.resolve(safe(fileName));
-        return Files.isRegularFile(candidate) ? Optional.of(candidate) : Optional.empty();
+        String wanted = safe(fileName);
+        Path candidate = directory.resolve(wanted);
+        if (Files.isRegularFile(candidate)) return Optional.of(candidate);
+        return list().stream().filter(p -> p.getFileName().toString().equalsIgnoreCase(wanted)).findFirst();
+    }
+
+    private static boolean supported(Path file) {
+        String lower = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        return EXTENSIONS.stream().anyMatch(lower::endsWith);
     }
 
     /** "C:\...\Vintage 4x12.wav" -> "Vintage 4x12" (accepts either kind of path separator). */

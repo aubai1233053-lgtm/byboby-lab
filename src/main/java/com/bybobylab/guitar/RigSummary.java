@@ -40,7 +40,7 @@ public final class RigSummary {
         List<String> names = new ArrayList<>();
         for (RigModel.Pedal p : rig.pedals) {
             if (p.post != post || (!p.enabled && !includeBypassed)) continue;
-            names.add(d.effect(p.type).map(EffectDesc::name).orElse(p.type));
+            names.add(p.displayName(d));
         }
         return names;
     }

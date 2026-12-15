@@ -185,6 +185,7 @@ private:
     void housekeeping();
     AudioBackend* backendFor(const std::string& id);
     ProcessContext context() const;
+    ProcessContext liveRigContext() const;
 
     // ---- configuration (control threads) ----
     std::mutex configMutex_;  // serialises heavy operations: device open/close, rig/session builds, recording

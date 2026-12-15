@@ -295,7 +295,8 @@ public final class AudioDeviceService implements AutoCloseable {
         if (!settings.getBoolean(SettingKeys.AUDIO_CONFIGURED, false)) return Optional.empty();
         return Optional.of(new DeviceConfig(settings.getString(SettingKeys.AUDIO_BACKEND, "wasapi"), settings.getString(SettingKeys.AUDIO_INPUT_ID, ""),
                 settings.getString(SettingKeys.AUDIO_OUTPUT_ID, ""), settings.getBoolean(SettingKeys.AUDIO_EXCLUSIVE, false),
-                settings.getInt(SettingKeys.AUDIO_SAMPLE_RATE, 0), settings.getInt(SettingKeys.AUDIO_BUFFER_FRAMES, 0)));
+                settings.getInt(SettingKeys.AUDIO_SAMPLE_RATE, 0), settings.getInt(SettingKeys.AUDIO_BUFFER_FRAMES, 0),
+                settings.getBoolean(SettingKeys.AUDIO_SHARED_OUTPUT, false)));
     }
 
     private void save(DeviceConfig c, AudioStatus opened) {
@@ -304,6 +305,7 @@ public final class AudioDeviceService implements AutoCloseable {
         settings.put(SettingKeys.AUDIO_INPUT_ID, c.inputId() == null ? "" : c.inputId());
         settings.put(SettingKeys.AUDIO_OUTPUT_ID, c.outputId() == null ? "" : c.outputId());
         settings.put(SettingKeys.AUDIO_EXCLUSIVE, c.exclusive());
+        settings.put(SettingKeys.AUDIO_SHARED_OUTPUT, c.sharedOutput());
         settings.put(SettingKeys.AUDIO_SAMPLE_RATE, c.sampleRate());
         settings.put(SettingKeys.AUDIO_BUFFER_FRAMES, c.bufferFrames());
         if (opened != null) {

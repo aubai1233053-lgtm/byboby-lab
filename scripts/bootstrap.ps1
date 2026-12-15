@@ -33,6 +33,10 @@ $LlvmUrl   = 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261117/
 $MiniaudioTag = '0.11.26'
 $JsonUrl   = 'https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp'
 $AsioUrl   = 'https://www.steinberg.net/asiosdk'
+# VST3 SDK (MIT licence since 3.8): only the interface headers and the hosting helpers are used, for running
+# VST3 plugins (TH-U, AmpliTube, ...) inside the guitar rig. Three parts of the SDK, at the same tag.
+$Vst3Tag   = 'v3.8.1_build_84'
+$Vst3Parts = [ordered]@{ 'pluginterfaces' = 'vst3_pluginterfaces'; 'base' = 'vst3_base'; 'public.sdk' = 'vst3_public_sdk' }
 $WixUrl    = 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip'
 
 function Get-File([string]$Url, [string]$Dest) {
@@ -77,6 +81,24 @@ Write-Host "[get] native single-file libraries"
 Get-File "https://raw.githubusercontent.com/mackron/miniaudio/$MiniaudioTag/miniaudio.h"          (Join-Path $Third 'miniaudio.h')
 Get-File "https://raw.githubusercontent.com/mackron/miniaudio/$MiniaudioTag/extras/stb_vorbis.c"  (Join-Path $Third 'stb_vorbis.c')
 Get-File $JsonUrl (Join-Path $Third 'json.hpp')
+
+$vst3Dir = Join-Path $Tools 'vst3sdk'
+if (Test-Path (Join-Path $vst3Dir 'public.sdk\source\vst\hosting\module.h')) {
+    Write-Host "[ok]  vst3sdk"
+} else {
+    try {
+        New-Item -ItemType Directory -Force $vst3Dir | Out-Null
+        foreach ($part in $Vst3Parts.Keys) {
+            Install-Zip "vst3_$part" "https://github.com/steinbergmedia/$($Vst3Parts[$part])/archive/refs/tags/$Vst3Tag.zip" 'LICENSE.txt'
+            $target = Join-Path $vst3Dir $part
+            if (Test-Path $target) { Remove-Item -Recurse -Force $target }
+            Move-Item (Join-Path $Tools "vst3_$part") $target
+        }
+        Write-Host "      VST3 SDK $Vst3Tag (MIT licence) - plugin hosting enabled."
+    } catch {
+        Write-Warning "The VST3 SDK could not be downloaded ($($_.Exception.Message)). Byboby-lab will build without plugin hosting."
+    }
+}
 
 if (-not $SkipAsio) {
     $asioDir = Join-Path $Tools 'asiosdk'

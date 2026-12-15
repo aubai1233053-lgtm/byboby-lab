@@ -56,6 +56,9 @@ import java.util.logging.Logger;
 public final class RigService extends AbstractRigTarget implements AutoCloseable {
     private static final Logger LOG = Logger.getLogger(RigService.class.getName());
 
+    /** Start of the engine's warning for a plugin pedal that runs without its plugin (Rig.cpp). */
+    private static final String PLUGIN_PASS_THROUGH = "A plugin pedal passes the signal through";
+
     /** Settings key under which the live rig (both slots) is stored. */
     public static final String SETTING_STATE = "guitar.liveRig";
     /** Preset loaded on the very first start. */
@@ -64,6 +67,8 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
     public static final String DEMO_PRESET = Preset.BUILT_IN_PREFIX + "lead-sustain";
 
     private static final long STRUCTURE_DELAY_MS = 30, CABINET_DELAY_MS = 40, PERSIST_DELAY_MS = 600;
+    /** How often the settings of plugins in the live rig are checked for edits made in their own windows. */
+    private static final long PLUGIN_POLL_MS = 700;
     private final long structureDelayMs, cabinetDelayMs, persistDelayMs;
 
     /** The two rigs that can be compared. */
@@ -95,6 +100,10 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
     private final PresetService presets;
     private final List<Consumer<String>> noticeListeners = new CopyOnWriteArrayList<>();
     private final Runnable unsubscribeEngine, unsubscribePresets;
+    private final PluginInstances plugins;
+    private final List<String> undeliveredNotices = new ArrayList<>();
+    private ScheduledFuture<?> pluginPoll;
+    private boolean pluginPollQueued;
 
     // --- all guarded by lock ---
     private Slot active = Slot.A;
@@ -113,12 +122,26 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
      * {@code demo}, a rich preset so the board is populated). The rig is sent to the engine right away.
      */
     public RigService(AudioEngine engine, AppExecutors executors, SettingsService settings, EventBus events, PresetService presets, boolean demo) {
-        this(engine, executors, settings, events, presets, demo, STRUCTURE_DELAY_MS, CABINET_DELAY_MS, PERSIST_DELAY_MS);
+        this(engine, executors, settings, events, presets, demo, null);
+    }
+
+    /**
+     * As above, with the guard that keeps a plugin which crashed the program from being loaded again (it is
+     * consulted before the stored rig is sent, so a crashing plugin cannot stop Byboby-lab from starting).
+     */
+    public RigService(AudioEngine engine, AppExecutors executors, SettingsService settings, EventBus events, PresetService presets, boolean demo,
+                      PluginGuard guard) {
+        this(engine, executors, settings, events, presets, demo, STRUCTURE_DELAY_MS, CABINET_DELAY_MS, PERSIST_DELAY_MS, guard);
     }
 
     /** As the public constructor, with explicit delays (milliseconds) for coalescing rebuilds, throttling the cabinet and storing. */
     RigService(AudioEngine engine, AppExecutors executors, SettingsService settings, EventBus events, PresetService presets, boolean demo,
                long structureDelayMs, long cabinetDelayMs, long persistDelayMs) {
+        this(engine, executors, settings, events, presets, demo, structureDelayMs, cabinetDelayMs, persistDelayMs, null);
+    }
+
+    RigService(AudioEngine engine, AppExecutors executors, SettingsService settings, EventBus events, PresetService presets, boolean demo,
+               long structureDelayMs, long cabinetDelayMs, long persistDelayMs, PluginGuard guard) {
         super(engine.description(), null);
         this.engine = engine;
         this.executors = executors;
@@ -127,6 +150,11 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
         this.structureDelayMs = structureDelayMs;
         this.cabinetDelayMs = cabinetDelayMs;
         this.persistDelayMs = persistDelayMs;
+        this.plugins = new PluginInstances(engine, guard);
+        if (guard != null) {
+            guard.crashedAtLastRun().ifPresent(b -> notice(PluginGuard.describe(b) + " and is switched off now, so Byboby-lab can start. Its pedal passes "
+                    + "the guitar through. Select the pedal to try it again."));
+        }
         synchronized (lock) {
             if (!restore(settings.getString(SETTING_STATE, ""))) {
                 Preset first = presets.find(demo ? DEMO_PRESET : DEFAULT_PRESET).or(() -> presets.all().stream().findFirst()).orElse(null);
@@ -142,6 +170,135 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
         }
         unsubscribeEngine = events.subscribe(AudioDeviceService.EngineStarted.class, e -> resend());
         unsubscribePresets = presets.addChangeListener(this::presetsChanged);
+        if (engine.pluginHostingAvailable()) {
+            try {
+                pluginPoll = executors.scheduler().scheduleWithFixedDelay(this::queuePluginPoll, PLUGIN_POLL_MS, PLUGIN_POLL_MS, TimeUnit.MILLISECONDS);
+            } catch (RejectedExecutionException shuttingDown) {
+                pluginPoll = null;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ plugins
+    @Override public boolean supportsPlugins() { return engine.pluginHostingAvailable(); }
+
+    /**
+     * Opens the window of a plugin pedal's plugin. A pedal that was just added is first loaded by the rig
+     * update under way, so this waits for the engine to catch up (on an I/O thread), then opens the window on
+     * the audio-control thread. Problems become notices.
+     */
+    @Override
+    public void openPluginWindow(String pedalId) {
+        try {
+            executors.io().execute(() -> {
+                awaitEngineIdle(20_000);
+                try {
+                    executors.audioControl().execute(() -> {
+                        boolean running = plugins.isLoaded(pedalId);
+                        String error = plugins.showEditor(pedalId);
+                        if (!error.isEmpty()) notice(running ? "The plugin window could not be opened: " + error : error);
+                    });
+                } catch (RejectedExecutionException shuttingDown) {
+                    // closing
+                }
+            });
+        } catch (RejectedExecutionException shuttingDown) {
+            // closing
+        }
+    }
+
+    /** Why the plugin of a plugin pedal is not running (blocked after a crash, not installed, refused to start), or "". */
+    @Override
+    public String pluginProblem(String pedalId) { return plugins.problemOf(pedalId); }
+
+    /**
+     * Tries the plugin of a pedal again: lifts a block from an earlier crash and sends the rig, which loads it.
+     * If it crashes again, Byboby-lab closes and blocks it at the next start.
+     */
+    @Override
+    public void retryPlugin(String pedalId) {
+        RigModel.PluginRef ref;
+        synchronized (lock) {
+            ref = rig.pedals.stream().filter(p -> p.id.equals(pedalId) && p.hostsPlugin()).findFirst().map(p -> p.plugin).orElse(null);
+        }
+        if (ref == null) return;
+        RigModel.PluginRef plugin = ref.copy();
+        try {
+            executors.audioControl().execute(() -> {
+                plugins.unblock(plugin);
+                resend();
+            });
+        } catch (RejectedExecutionException shuttingDown) {
+            // closing
+        }
+    }
+
+    /** Scheduler thread: hands a check of the plugins' settings to the audio-control thread, once at a time. */
+    private void queuePluginPoll() {
+        synchronized (lock) {
+            if (closed || pluginPollQueued || rig.pedals.stream().noneMatch(Pedal::hostsPlugin)) return;
+            pluginPollQueued = true;
+        }
+        try {
+            executors.audioControl().execute(this::pollPlugins);
+        } catch (RejectedExecutionException shuttingDown) {
+            synchronized (lock) {
+                pluginPollQueued = false;
+            }
+        }
+    }
+
+    /** Audio-control thread: takes settings changed inside plugin windows into the live rig. */
+    private void pollPlugins() {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        synchronized (lock) {
+            pluginPollQueued = false;
+            for (Pedal p : rig.pedals) if (p.hostsPlugin()) ids.add(p.id);
+        }
+        Map<String, String> changed = plugins.poll(ids);
+        if (changed.isEmpty()) return;
+        boolean any = false;
+        synchronized (lock) {
+            for (Map.Entry<String, String> e : changed.entrySet()) any |= storePluginState(e.getKey(), e.getValue());
+            if (any) {
+                modified = true;
+                schedulePersist();
+            }
+        }
+        if (any) fireChanged();
+    }
+
+    private void notice(String message) {
+        LOG.warning(message);
+        synchronized (undeliveredNotices) {
+            if (noticeListeners.isEmpty()) {
+                undeliveredNotices.add(message);  // nobody listens yet (start-up): handed to the first listener
+                return;
+            }
+        }
+        for (Consumer<String> l : noticeListeners) {
+            try {
+                l.accept(message);
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "A rig notice listener failed", e);
+            }
+        }
+    }
+
+    /** Plugin pedals of a rig, as private copies. */
+    private static List<Pedal> pluginPedals(RigModel rig) {
+        List<Pedal> list = new ArrayList<>();
+        for (Pedal p : rig.pedals) if (p.hostsPlugin()) list.add(p.copy());
+        return list;
+    }
+
+    /** True when two rigs of the same structure differ in the settings of a plugin. */
+    private static boolean pluginSettingsDiffer(RigModel from, RigModel to) {
+        for (int i = 0; i < to.pedals.size(); i++) {
+            Pedal a = from.pedals.get(i), b = to.pedals.get(i);
+            if (b.hostsPlugin() && a.plugin != null && b.plugin != null && !a.plugin.state.equals(b.plugin.state)) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ the rig other parts use
@@ -278,7 +435,19 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
      * that cannot be read. The text is complete and meant for the user. Called on a worker thread.
      */
     public Runnable addNoticeListener(Consumer<String> listener) {
-        noticeListeners.add(listener);
+        List<String> missed;
+        synchronized (undeliveredNotices) {
+            noticeListeners.add(listener);
+            missed = new ArrayList<>(undeliveredNotices);  // what happened before anyone listened (a plugin blocked at start-up)
+            undeliveredNotices.clear();
+        }
+        for (String message : missed) {
+            try {
+                listener.accept(message);
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "A rig notice listener failed", e);
+            }
+        }
         return () -> noticeListeners.remove(listener);
     }
 
@@ -328,14 +497,33 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
     /** Stores the rig and stops listening to the engine and the preset library. */
     @Override
     public void close() {
+        java.util.Set<String> pluginIds = new java.util.HashSet<>();
         synchronized (lock) {
             if (closed) return;
             closed = true;
             if (persistTask != null) persistTask.cancel(false);
+            if (pluginPoll != null) pluginPoll.cancel(false);
+            for (Pedal p : rig.pedals) if (p.hostsPlugin()) pluginIds.add(p.id);
         }
         unsubscribeEngine.run();
         unsubscribePresets.run();
+        if (!pluginIds.isEmpty()) {
+            // the last edits made in a plugin window are kept, then the plugins are closed properly
+            try {
+                Map<String, String> changed = plugins.poll(pluginIds);
+                synchronized (lock) {
+                    for (Map.Entry<String, String> e : changed.entrySet()) if (storePluginState(e.getKey(), e.getValue())) modified = true;
+                }
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Could not read the plugins' settings before closing", e);
+            }
+        }
         persistNow();
+        try {
+            plugins.closeAll();
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "Could not close the plugins", e);
+        }
     }
 
     // ------------------------------------------------------------------ RigTarget
@@ -413,8 +601,8 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
 
     /** Brings the engine from one rig to another with the cheapest calls that do it. */
     private void transition(RigModel from, RigModel to) {
-        if (!sameStructure(from, to)) {
-            onStructure();
+        if (!sameStructure(from, to) || pluginSettingsDiffer(from, to)) {
+            onStructure();  // the full rig is sent; sync() hands the plugins their settings on the way
             return;
         }
         for (int slot = 0; slot < to.pedals.size(); slot++) {
@@ -464,11 +652,16 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
     /** Audio-control thread: sends whatever is outstanding - the whole rig, or just the cabinet. No lock held on entry. */
     private void sync() {
         String rigJson = null, cabJson = null, irPath;
+        List<Pedal> pluginPedals = List.of();
+        java.util.Set<String> pluginIds = new java.util.HashSet<>();
         synchronized (lock) {
             syncScheduled = false;
             irPath = rig.cab.irPath;
             if (rigDirty) {
                 rigJson = rig.toEngineJson(description);
+                pluginPedals = pluginPedals(rig);
+                for (Pedal p : pluginPedals) pluginIds.add(p.id);
+                for (Pedal p : parked.rig.pedals) if (p.hostsPlugin()) pluginIds.add(p.id);  // A/B: the other slot's plugins stay loaded
                 rigDirty = false;
                 cabDirty = false;
                 rigInFlight = true;
@@ -484,7 +677,13 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
         }
         try {
             String result = "";
+            List<String> pluginProblems = List.of();
             try {
+                if (rigJson != null) {
+                    // instances first: the rig slots find them by pedal id while the rig is built
+                    pluginProblems = plugins.prepare(pluginPedals);
+                    plugins.retain(pluginIds);
+                }
                 result = rigJson != null ? engine.setRig(rigJson) : engine.setCabinet(cabJson);
             } catch (RuntimeException e) {
                 LOG.log(Level.WARNING, "The audio engine rejected the rig", e);
@@ -498,7 +697,16 @@ public final class RigService extends AbstractRigTarget implements AutoCloseable
                     }
                 }
             }
+            for (String problem : pluginProblems) notice(problem);
+            if (result != null && result.startsWith(PLUGIN_PASS_THROUGH)) {
+                // the engine's own note about a plugin pedal; the reason is known (and was told once) when there is one
+                boolean explained = false;
+                for (Pedal p : pluginPedals) explained |= !plugins.problemOf(p.id).isEmpty();
+                if (!explained) notice("The audio engine reported a problem with a plugin pedal: " + result);
+                result = "";
+            }
             report(result == null ? "" : result, irPath, rigJson != null);
+            if (!pluginPedals.isEmpty()) fireChanged();  // the pedals show whether their plugin runs
         } finally {
             synchronized (lock) {
                 syncing = false;

@@ -78,7 +78,19 @@ public record EngineDescription(String version, boolean asioCompiled, int maxSlo
         }
     }
 
+    /** Pedal type of a hosted VST3 plugin (the engine's "plugin" slot). */
+    public static final String PLUGIN_TYPE = "plugin";
+
+    /**
+     * What a plugin pedal is to the rest of the application: an effect with no parameters of its own (the plugin
+     * has its own window). It is found by {@link #effect} but is not one of {@link #effects}, so catalogues of
+     * the built-in effects do not list it.
+     */
+    public static final EffectDesc PLUGIN = new EffectDesc(PLUGIN_TYPE, "Plugin", "Plugin", "#7c5cff",
+            "A VST3 plugin installed on this PC, running inside the rig", List.of());
+
     public Optional<EffectDesc> effect(String type) {
+        if (PLUGIN_TYPE.equals(type)) return Optional.of(PLUGIN);
         return effects.stream().filter(e -> e.type().equals(type)).findFirst();
     }
 

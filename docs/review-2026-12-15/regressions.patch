@@ -1,0 +1,193 @@
+diff --git a/native-audio/tests/EngineTests.cpp b/native-audio/tests/EngineTests.cpp
+index a47f6ba..caf5f76 100644
+--- a/native-audio/tests/EngineTests.cpp
++++ b/native-audio/tests/EngineTests.cpp
+@@ -928,3 +928,43 @@ BYBOBYLAB_TEST(real_interface_listen) {
+                 db(best[0]), pitched[0], db(best[1]), pitched[1], s.value("dropouts", 0));
+     engine.closeDevice();
+ }
++BYBOBYLAB_TEST(audit_take_length) {
++    Recorder r;
++    RecordConfig cfg;
++    cfg.diPath=tempFile("audit-di.wav");
++    cfg.processedPath=tempFile("audit-proc.wav");
++    std::string error;
++    std::vector<float> in(48000,0.25f);
++    CHECK(r.start(cfg,error));
++    r.pushDi(in.data(),nullptr,48000);
++    r.pushProcessed(in.data(),in.data(),48000);
++    CHECK(r.stop().frames==48000);
++    cfg.diPath="";
++    cfg.processedPath=tempFile("audit-second.wav");
++    CHECK(r.start(cfg,error));
++    r.pushDi(in.data(),nullptr,12000);
++    r.pushProcessed(in.data(),in.data(),12000);
++    auto result=r.stop();
++    std::printf("Second take: reported %lld frames, WAV bytes %lld, expected 12000 frames\n", (long long)result.frames, (long long)std::filesystem::file_size(std::filesystem::u8path(cfg.processedPath)));
++    CHECK(result.frames==12000);
++}
++BYBOBYLAB_TEST(audit_gapless) {
++    const std::string a=tempFile("first.wav"), b=tempFile("second.wav");
++    writeWav(a,sine(440.0,0.3f,1.0,kSr),48000,24,2);
++    writeWav(b,sine(880.0,0.3f,3.0,kSr),48000,24,2);
++    Engine engine;
++    engine.prepareOffline(kSr);
++    MusicPlayer& player=engine.music();
++    std::string error;
++    CHECK(player.open(a,true,0,error,nullptr));
++    player.queueNext(b);
++    sleepMs(100);
++    Driver d(engine);
++    d.run(1.5);
++    std::printf("After gapless handover: duration %.4f, position %.4f\n", player.durationSeconds(),player.positionSeconds());
++    CHECK_NEAR(player.durationSeconds(),3,0.02);
++    player.prepare(44100);
++    sleepMs(100);
++    std::printf("After 48 -> 44.1 kHz: duration %.4f, position %.4f\n", player.durationSeconds(),player.positionSeconds());
++    CHECK_NEAR(player.durationSeconds(),3,0.02);
++}
+diff --git a/src/test/java/com/bybobylab/practice/PracticeServiceTest.java b/src/test/java/com/bybobylab/practice/PracticeServiceTest.java
+index dffc783..d299c6b 100644
+--- a/src/test/java/com/bybobylab/practice/PracticeServiceTest.java
++++ b/src/test/java/com/bybobylab/practice/PracticeServiceTest.java
+@@ -196,4 +196,14 @@ class PracticeServiceTest {
+         assertEquals("20261202-141530_practice", PracticeService.fileStem(t, null));
+         assertTrue(PracticeService.fileStem(t, "x".repeat(200)).length() <= 16 + 60);
+     }
+-}
++    @Test void auditFailedStop() throws Exception {
++        engine.setSimulateRecording(true);
++        settings.put(SettingKeys.RECORDING_RECORD_DI,true);
++        assertTrue(service.startTake(null,"","").get().ok());
++        var req=engine.lastRecordRequest();
++        for(var p:List.of(req.processedPath(),req.diPath())) TestAudio.writeSineWav(p,196,0.3,3,48000,1);
++        engine.setNextRecordResult(new RecordResult(false,"No recording is in progress",null,null,0,0,0,0,0,false,List.of(),0));
++        service.stopTake().get();
++        System.out.println("After failed stop, processed exists = "+Files.exists(req.processedPath())+", DI exists = "+Files.exists(req.diPath()));
++        assertTrue(Files.exists(req.processedPath()) && Files.exists(req.diPath()));
++    }}
+diff --git a/src/test/java/com/bybobylab/practice/LooperServiceTest.java b/src/test/java/com/bybobylab/practice/LooperServiceTest.java
+index dc8b334..26b8cce 100644
+--- a/src/test/java/com/bybobylab/practice/LooperServiceTest.java
++++ b/src/test/java/com/bybobylab/practice/LooperServiceTest.java
+@@ -131,4 +131,14 @@ class LooperServiceTest {
+         assertEquals(levels + 1, count("looperSetLevelDb"), "coming back sends the settings again");
+         assertEquals(LooperState.STOPPED, looper.state().state(), "but does not start playback");
+     }
+-}
++    @Test void auditLeave() throws Exception {
++        looper.activate();
++        var gate=new java.util.concurrent.CountDownLatch(1);
++        executors.onAudioControl(()->gate.await(10,TimeUnit.SECONDS));
++        var pending=looper.press();
++        looper.deactivate();
++        gate.countDown();
++        assertEquals("",pending.get());
++        System.out.println("After leaving practice, active = "+looper.isActive()+", loop recording = "+(looper.state().state()==LooperState.RECORDING));
++        assertFalse(looper.state().state()==LooperState.RECORDING);
++    }}
+diff --git a/src/test/java/com/bybobylab/export/ExportServiceTest.java b/src/test/java/com/bybobylab/export/ExportServiceTest.java
+index 567c7fd..e87772a 100644
+--- a/src/test/java/com/bybobylab/export/ExportServiceTest.java
++++ b/src/test/java/com/bybobylab/export/ExportServiceTest.java
+@@ -214,4 +214,10 @@ class ExportServiceTest {
+         assertEquals(dir.resolve("My Song.mp3"), ExportService.uniqueTarget(dir, "My Song", "mp3"));
+         assertEquals(dir.resolve("Mix 1 2.wav"), ExportService.uniqueTarget(dir, "Mix 1/2", "wav"));
+     }
+-}
++    @Test void auditTempCollision() throws IOException {
++        Files.createDirectories(dir);
++        Path existing=Files.writeString(dir.resolve(".mix.render.wav"), "old recording");
++        Result r = export.export(new Request(SESSION,null,mp3,24,48000,192,0,0));
++        System.out.println("MP3 ok = "+r.ok()+", preexisting file preserved = "+Files.exists(existing));
++        assertTrue(Files.exists(existing) && "old recording".equals(Files.readString(existing)));
++    }}
+diff --git a/src/test/java/com/bybobylab/guitar/PluginRigTest.java b/src/test/java/com/bybobylab/guitar/PluginRigTest.java
+index 4b9c105..9857d44 100644
+--- a/src/test/java/com/bybobylab/guitar/PluginRigTest.java
++++ b/src/test/java/com/bybobylab/guitar/PluginRigTest.java
+@@ -363,4 +363,16 @@ class PluginRigTest {
+         assertTrue(PluginLibrary.isAmpSimulator(new PluginInfo("x", "TH-U", "Overloud", "", "", "Fx")));
+         assertFalse(PluginLibrary.isAmpSimulator(new PluginInfo("x", "Dynamics Pro", "Someone", "", "", "Fx|Dynamics")));
+     }
+-}
++    @Test void auditABDefaults() throws Exception {
++        String id=rig.addPluginPedal(ref(), false, -1);
++        idle();
++        rig.copySlot(Slot.A,Slot.B);
++        rig.switchTo(Slot.B);
++        idle();
++        host.editInWindow(id,"changed");
++        waitFor(()->"changed".equals(pluginState(id)),"poll on B");
++        rig.switchTo(Slot.A);
++        idle();
++        System.out.println("After return to A: stored state = '"+pluginState(id)+"', actual = "+host.state.get(id));
++        assertEquals("defaults",host.state.get(id));
++    }}
+diff --git a/src/test/java/com/bybobylab/recording/RecordingServiceTest.java b/src/test/java/com/bybobylab/recording/RecordingServiceTest.java
+index 6ff17a8..bd9d695 100644
+--- a/src/test/java/com/bybobylab/recording/RecordingServiceTest.java
++++ b/src/test/java/com/bybobylab/recording/RecordingServiceTest.java
+@@ -327,4 +327,11 @@ class RecordingServiceTest {
+         assertFalse(Files.exists(empty.diPath()));
+         assertTrue(Files.exists(plan.audioPath()));
+     }
+-}
++    @Test void auditLoopPunch() {
++        timeline.setLoop(8.0,12.0);
++        timeline.setLoopEnabled(true);
++        Plan plan=recorder.plan(project,new PunchRange(9.0,10.0));
++        List<Clip> clips=recorder.takes(project,plan,result(plan,2.0,9.0,0.0,List.of(1.0)));
++        System.out.println("Loop 8-12, punch 9-10, clip starts "+clips.stream().map(c->c.start).toList()+" muted "+clips.stream().map(c->c.muted).toList());
++        assertEquals(List.of(9.0,9.0),clips.stream().map(c->c.start).toList());
++    }}
+diff --git a/src/test/java/com/bybobylab/recording/StudioTest.java b/src/test/java/com/bybobylab/recording/StudioTest.java
+index 54f7ea0..62bf6ea 100644
+--- a/src/test/java/com/bybobylab/recording/StudioTest.java
++++ b/src/test/java/com/bybobylab/recording/StudioTest.java
+@@ -491,4 +491,44 @@ class StudioTest {
+         assertEquals(3, ProjectStore.loadAutosave(folder).tracks.size());
+         assertEquals(2, ProjectStore.load(folder).tracks.size());
+     }
+-}
++    @Test void auditSendToProject() throws Exception {
++        var host=new com.bybobylab.practice.IntegratedPracticeHost(stub.engine,settings,executors,null,null,null,null,projects);
++        var audio=TestAudio.writeSineWav(temp.resolve("take.wav"),196,0.3,3,48000,1);
++        var take=new com.bybobylab.practice.PracticeTake(1,1,"",null,0,1,3,audio,null,"",0,"");
++        timeline.addTrack("unsaved");
++        assertTrue(project.dirty());
++        host.sendToNewProject("Next",take).get();
++        System.out.println("Current = "+studio.timeline().project().name+"; original tracks before switch = "+project.tracks.size()+" on disk = "+projects.load(project.folder()).tracks.size()+" autosave = "+projects.hasRecoverableAutosave(project.folder()));
++        assertTrue(projects.isCurrent(project.folder()) || projects.hasRecoverableAutosave(project.folder()) || projects.load(project.folder()).tracks.size()==2);
++    }
++    @Test void auditStop() throws Exception {
++        stub.on("listDevices",a -> List.of(new com.bybobylab.audio.AudioTypes.BackendInfo("wasapi","wasapi",true,"",List.of())));
++        devices.apply(DeviceConfig.defaultOutput()).join();
++        stub.clear();
++        stub.on("status",a -> com.bybobylab.audio.AudioTypes.AudioStatus.stopped());
++        devices.stop().join();
++        executors.onAudioControl(()->{}).join();
++        System.out.println("Calls after Stop = "+stub.names());
++        assertFalse(stub.names().contains("openDevice"));
++    }    @Test void auditProjectRecognition() throws Exception {
++        Path unrelated=Files.createDirectories(projects.projectsFolder().resolve("unrelated"));
++        Files.writeString(unrelated.resolve("project.json"),"{\"name\":\"Other tool\",\"unrelated\":true}");
++        boolean found=projects.list(ProjectService.Sort.NAME,null).stream().anyMatch(p->p.folder().equals(unrelated) && p.available());
++        System.out.println("Unrelated folder listed for project operations = "+found);
++        assertFalse(found);
++    }    @Test void auditShutdownAutosave() throws Exception {
++        int workers=Math.max(2,Math.min(6,Runtime.getRuntime().availableProcessors()/2));
++        var gate=new java.util.concurrent.CountDownLatch(1);
++        for(int i=0;i<workers;i++) executors.onIo(()->gate.await(10,TimeUnit.SECONDS));
++        CompletableFuture<Boolean> oldSave;
++        try {
++            timeline.addTrack("edit one");
++            oldSave=studio.autosaveNow();
++            timeline.addTrack("edit two");
++            studio.close();
++            assertEquals(3,ProjectStore.loadAutosave(project.folder()).tracks.size());
++        } finally { gate.countDown(); }
++        assertTrue(oldSave.get());
++        System.out.println("Tracks in recovery before and after pending autosave ran = 3 -> "+ProjectStore.loadAutosave(project.folder()).tracks.size());
++        assertEquals(3,ProjectStore.loadAutosave(project.folder()).tracks.size());
++    }}

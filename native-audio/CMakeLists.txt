@@ -37,13 +37,49 @@ else()
     message(STATUS "ASIO backend: disabled (ASIO SDK not found) - WASAPI and DirectSound only")
 endif()
 
+# ---- optional VST3 plugin hosting (Steinberg VST3 SDK 3.8+, MIT licence) ----------------------
+set(BYBOBYLAB_VST3_SDK "$ENV{BYBOBYLAB_VST3_SDK}" CACHE PATH "VST3 SDK root (contains pluginterfaces/ and public.sdk/)")
+if(NOT BYBOBYLAB_VST3_SDK AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../.tools/vst3sdk/pluginterfaces/base/funknown.h")
+    set(BYBOBYLAB_VST3_SDK "${CMAKE_CURRENT_SOURCE_DIR}/../.tools/vst3sdk")
+endif()
+if(BYBOBYLAB_VST3_SDK AND EXISTS "${BYBOBYLAB_VST3_SDK}/pluginterfaces/base/funknown.h" AND EXISTS "${BYBOBYLAB_VST3_SDK}/public.sdk/source/vst/hosting/module.h")
+    set(BYBOBYLAB_HAVE_VST3 ON)
+    message(STATUS "VST3 plugin hosting: enabled (SDK at ${BYBOBYLAB_VST3_SDK})")
+    set(V "${BYBOBYLAB_VST3_SDK}")
+    # only the interfaces and the hosting helpers; nothing of the SDK's plugin-side code
+    add_library(bybobylab_vst3 STATIC
+        "${V}/pluginterfaces/base/coreiids.cpp"
+        "${V}/pluginterfaces/base/funknown.cpp"
+        "${V}/public.sdk/source/common/commoniids.cpp"
+        "${V}/public.sdk/source/common/commonstringconvert.cpp"
+        "${V}/public.sdk/source/common/memorystream.cpp"
+        "${V}/public.sdk/source/vst/vstinitiids.cpp"
+        "${V}/public.sdk/source/vst/utility/stringconvert.cpp"
+        "${V}/public.sdk/source/vst/hosting/module.cpp"
+        "${V}/public.sdk/source/vst/hosting/module_win32.cpp"
+        "${V}/public.sdk/source/vst/hosting/hostclasses.cpp"
+        "${V}/public.sdk/source/vst/hosting/pluginterfacesupport.cpp"
+        "${V}/public.sdk/source/vst/hosting/parameterchanges.cpp"
+        "${V}/public.sdk/source/vst/hosting/eventlist.cpp")
+    target_include_directories(bybobylab_vst3 PUBLIC "${V}")
+    target_compile_definitions(bybobylab_vst3 PUBLIC RELEASE=1 UNICODE _UNICODE NOMINMAX)
+    if(NOT MSVC)
+        target_compile_options(bybobylab_vst3 PRIVATE -O2 -w)
+    endif()
+    target_link_libraries(bybobylab_vst3 PUBLIC ole32 shell32 user32)
+else()
+    set(BYBOBYLAB_HAVE_VST3 OFF)
+    message(STATUS "VST3 plugin hosting: disabled (VST3 SDK not found)")
+endif()
+
 # ---- core library ---------------------------------------------------------------------------
 file(GLOB_RECURSE BYBOBYLAB_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/io/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/io/*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/plugins/*.cpp")
 
 add_library(bybobylab_core STATIC ${BYBOBYLAB_CORE_SOURCES})
 target_include_directories(bybobylab_core PUBLIC
@@ -57,6 +93,14 @@ target_compile_definitions(bybobylab_core PUBLIC
 if(BYBOBYLAB_HAVE_ASIO)
     target_compile_definitions(bybobylab_core PUBLIC BYBOBYLAB_ENABLE_ASIO=1)
     target_include_directories(bybobylab_core PRIVATE "${BYBOBYLAB_ASIO_SDK}/common")
+endif()
+if(BYBOBYLAB_HAVE_VST3)
+    target_compile_definitions(bybobylab_core PUBLIC BYBOBYLAB_ENABLE_VST3=1)
+    target_link_libraries(bybobylab_core PUBLIC bybobylab_vst3)
+    if(NOT MSVC)
+        # the SDK headers push / pop structure packing on purpose
+        set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/plugins/PluginHost.cpp" PROPERTIES COMPILE_OPTIONS "-Wno-pragma-pack;-Wno-unnecessary-virtual-specifier")
+    endif()
 endif()
 
 if(MSVC)

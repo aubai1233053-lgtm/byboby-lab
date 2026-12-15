@@ -1,0 +1,13 @@
+BYBOBYLAB_TEST(audit_write_failure) {
+    Recorder r;
+    RecordConfig cfg;
+    cfg.processedPath=tempFile("audit-failure.wav");
+    std::string error;
+    std::vector<float> in(48000,0.25f);
+    CHECK(r.start(cfg,error));
+    r.pushDi(in.data(),nullptr,48000);
+    r.pushProcessed(in.data(),in.data(),48000);
+    auto result=r.stop();
+    std::printf("Simulated short write: ok %d, reported %lld frames, WAV bytes %lld\n", int(result.ok), (long long)result.frames, (long long)std::filesystem::file_size(std::filesystem::u8path(cfg.processedPath)));
+    CHECK(!result.ok);
+}

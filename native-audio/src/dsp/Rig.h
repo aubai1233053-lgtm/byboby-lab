@@ -10,6 +10,8 @@
 //     "cab":   { "enabled": true, "model": 4, "irPath": "", "micPosition": 0.3, "micDistance": 0.2,
 //                "micType": 0, "levelDb": 0 } }
 // "params" may be an array (catalogue order) or an object keyed by parameter id.
+// A hosted VST3 plugin is a slot { "type": "plugin", "instance": "<id>", "enabled": .., "post": .. } that refers
+// to an instance loaded with pluginLoad (plugins/PluginHost.h); it has no "params" of its own.
 #pragma once
 
 #include <atomic>
@@ -24,6 +26,9 @@
 #include "json.hpp"
 
 namespace bybobylab {
+
+/// Slot type of a hosted VST3 plugin.
+inline constexpr const char* kPluginSlotType = "plugin";
 
 class Rig final : public Retirable {
 public:

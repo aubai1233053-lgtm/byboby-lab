@@ -40,6 +40,10 @@ struct ProcessContext {
     double sampleRate = 48000.0;
     int maxBlock = 2048;
     const std::atomic<float>* bpm = nullptr;  // shared tempo, may be null
+    /// True only for the live guitar rig: its "plugin" slots run hosted VST3 plugins (plugins/PluginHost.h).
+    /// Anywhere else (offline renders, session tracks) a plugin slot passes the signal through, because one
+    /// plugin instance cannot run in two places at once.
+    bool plugins = false;
 };
 
 class Effect {

@@ -88,6 +88,12 @@ ProcessContext Engine::context() const {
     return c;
 }
 
+ProcessContext Engine::liveRigContext() const {
+    ProcessContext c = context();
+    c.plugins = true;  // only the live guitar rig runs hosted plugins
+    return c;
+}
+
 /// Rebuilds everything that depends on the sample rate. Only called while no audio callback is processing.
 void Engine::prepare(double sampleRate) {
     std::lock_guard<std::mutex> state(stateMutex_);
@@ -104,7 +110,7 @@ void Engine::prepare(double sampleRate) {
     std::string ignored;
     if (!rigJson_.empty()) {
         const json j = json::parse(rigJson_, nullptr, false);
-        if (!j.is_discarded()) rig_ = liveRig_ = Rig::build(j, context(), &retired_, ignored).release();
+        if (!j.is_discarded()) rig_ = liveRig_ = Rig::build(j, liveRigContext(), &retired_, ignored).release();
     }
     if (!sessionJson_.empty()) {
         const json j = json::parse(sessionJson_, nullptr, false);
@@ -237,6 +243,7 @@ std::string Engine::openDevice(const std::string& configJson) {
     cfg.inputId = j.value("inputId", std::string());
     cfg.outputId = j.value("outputId", std::string());
     cfg.exclusive = j.value("exclusive", false);
+    cfg.sharedOutput = j.value("sharedOutput", false);
     cfg.sampleRate = j.value("sampleRate", 0);
     cfg.bufferFrames = j.value("bufferFrames", 0);
 
@@ -310,6 +317,7 @@ std::string Engine::statusJson() {
     s["state"] = !open ? "stopped" : (lost_.load() ? "lost" : "running");
     s["backend"] = deviceConfig_.backend;
     s["exclusive"] = deviceConfig_.exclusive;
+    s["sharedOutput"] = deviceConfig_.sharedOutput;
     s["inputId"] = deviceConfig_.inputId;
     s["outputId"] = deviceConfig_.outputId;
     s["asioCompiled"] = asioSupportCompiled();
@@ -416,7 +424,7 @@ std::string Engine::setRig(const std::string& rigJson) {
     if (j.is_discarded()) return "The rig description is not valid JSON";
     std::lock_guard<std::mutex> lk(configMutex_);
     std::string warning;
-    std::unique_ptr<Rig> rig = Rig::build(j, context(), &retired_, warning);
+    std::unique_ptr<Rig> rig = Rig::build(j, liveRigContext(), &retired_, warning);
     if (!rig) return warning.empty() ? "The rig could not be built" : warning;
     rigJson_ = rigJson;
     std::lock_guard<std::mutex> state(stateMutex_);

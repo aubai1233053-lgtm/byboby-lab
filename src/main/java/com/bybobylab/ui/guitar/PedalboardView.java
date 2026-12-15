@@ -164,7 +164,34 @@ final class PedalboardView extends VBox implements PedalView.Host {
                 selection.set(id);
                 sync();
             }
-        });
+        }, target.supportsPlugins() ? this::addPlugin : null);
+    }
+
+    /** Puts a VST3 plugin on the board (in front of the amplifier unless asked otherwise) and opens its window. */
+    private void addPlugin(com.bybobylab.audio.AudioTypes.PluginInfo plugin, PedalBrowser.Placement where, boolean replaceAmpAndCab) {
+        RigModel.PluginRef ref = new RigModel.PluginRef();
+        ref.path = plugin.path();
+        ref.classId = plugin.classId();
+        ref.name = plugin.name();
+        ref.vendor = plugin.vendor();
+        String id = target.addPluginPedal(ref, where == PedalBrowser.Placement.AFTER_CAB, -1);
+        if (id == null) {
+            notify.accept("The board is full: the engine runs at most " + target.description().maxSlots() + " pedals.");
+            return;
+        }
+        if (replaceAmpAndCab) {
+            RigModel rig = target.rig();
+            if (rig.amp.enabled || rig.cab.enabled) {
+                if (rig.amp.enabled) target.setAmpEnabled(false);
+                if (rig.cab.enabled) target.editCabinet(null, c -> c.enabled = false);
+                notify.accept(plugin.name() + " brings its own amplifier and cabinet, so Byboby-lab's are switched off. Click AMP or CAB on the board to "
+                        + "switch them on again.");
+            }
+        }
+        reveal = id;
+        selection.set(id);
+        sync();
+        target.openPluginWindow(id);
     }
 
     private void fitHeight() {

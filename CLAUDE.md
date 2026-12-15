@@ -22,15 +22,15 @@ Two parts in one process:
 Workspaces in the window: MUSIC, GUITAR, RECORDING, PRACTICE, PRESETS, PROJECTS, SETTINGS. What each one
 does is in [README.md](README.md); how to use them is in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-## State on 2026-12-04
+## State on 2026-12-05
 
-Feature-complete and green. Last full run on that date, after the tuner, drums and looper were finished:
+Feature-complete and green. Last full run on that date, after VST3 plugin hosting was added:
 
 | | |
 |---|---|
-| Native engine tests | 65 tests, 1501 checks, 0 failures (3 of them open real devices only when asked, see item 1) - after the rename, from a clean build folder |
-| Java tests (JUnit 5, Maven) | 231 run, 0 failures, 0 errors, 0 skipped |
-| Program folder | `dist\Byboby-lab\Byboby-lab.exe` built (107 MB folder with its own Java runtime) |
+| Native engine tests | 68 tests, 1513 checks, 0 failures (3 open real devices and 1 runs a real plugin only when asked) |
+| Java tests (JUnit 5, Maven) | 244 run, 0 failures, 0 errors, 0 skipped |
+| Program folder | `dist\Byboby-lab\Byboby-lab.exe` built (107 MB folder with its own Java runtime); started in screenshot mode with a private data folder holding a TH-U pedal: board, inspector and the plugin list rendered |
 | Setup program | `dist\Byboby-lab-Setup-1.0.0.exe` built (53 MB, one file) |
 | Start-up check | `Byboby-lab.exe` was started in screenshot mode with a private data folder: exit code 0, all 38 screens rendered (incl. `guitar-tuner` and `practice-tools`), native engine `bybobylab_audio.dll` loaded, title and About page read "Byboby-lab" |
 | Transfer zip | `dist\Byboby-lab-source.zip` rewritten after the last change (344 files, 1.6 MB) |
@@ -88,8 +88,79 @@ not describe any of it as working.
    kit is synthesized and its level was set by measurement; nobody has listened to it. Nobody has recorded
    or overdubbed a loop by hand. Latency between playing and the loop / drums was not measured.
 
+6. **VST3 plugins (2026-12-05) have not been played through.** TH-U was loaded, processed a test signal,
+   saved / restored its settings and drew its window through the engine (native test `plugin_runs_inside_the_rig`
+   with `BYBOBYLAB_TEST_PLUGIN`). Nobody has played a guitar through a plugin pedal, edited in a plugin window
+   by hand, or opened AmpliTube / BIAS FX / Guitar Rig / TONE3000 (they were only found by the scan). TH-U's
+   own window showed "DEMO" in its bottom bar on that run - its licence state is TH-U's business, not
+   Byboby-lab's.
+
 When the owner reports back from real hardware, expect tuning work - preset levels, buffer defaults,
 device naming, latency - rather than new features.
+
+### Session of 2026-12-04/05: static, plugins, IR library
+
+* **Static on the guitar.** The owner heard static. Measured with the output muted: 0 dropouts on every
+  device combination; the raw Swissonic input 1 carried a steady -25 dBFS of 50 Hz hum plus tones around
+  20 kHz with nothing played (input 2: -85 dBFS). That is interference at the input (cable, pickups, gain),
+  not the engine. Told the owner; no code changed for it. Their settings then were WASAPI exclusive 44.1 kHz
+  with output on "Realtek HD Audio 2nd output", not the Swissonic.
+* **VST3 hosting.** The owner asked to take "all the amps, rooms, pedals" of Overloud TH-U into Byboby-lab.
+  They cannot be copied out: the models are compiled code and the content is in encoded formats. Claude
+  declined to reverse-engineer the plugin (also when the owner offered a reverse-engineering tool) and
+  built VST3 hosting instead, so the owner's licensed TH-U - and any other VST3 effect - runs as a pedal.
+  * Native: `plugins/PluginHost.{h,cpp}` (see ARCHITECTURE.md "VST3 plugins in the rig"), rig slot type
+    `plugin`, `ProcessContext::plugins` (live rig only), JNI `plugin*` functions, `tests/PluginTests.cpp`.
+    CMake builds `bybobylab_vst3` from the SDK's interfaces + hosting helpers when `.tools\vst3sdk` exists;
+    `bootstrap.ps1` downloads SDK 3.8.1 (`pluginterfaces`, `base`, `public.sdk`; MIT).
+  * Java: `RigModel.Pedal.plugin` (`PluginRef`: path, classId, name, vendor, base64 state),
+    `EngineDescription.PLUGIN` (found by `effect("plugin")`, not in `effects()`), `guitar/PluginInstances`
+    (engine instances <-> plugin pedals), `guitar/PluginLibrary` (scan cache in setting
+    `guitar.plugins.scan`), `RigService` (load before `setRig`, poll edits every 0.7 s, close), browser
+    section, pedal plate, inspector. Tests: `PluginRigTest` (fake plugin host).
+  * Pitfall met: a method named `isPlugin()` on `Pedal` became a JSON property "plugin" (boolean) and broke
+    every stored rig. Helpers on Jackson-serialised classes must not look like getters (`hostsPlugin()`).
+* **IR library in subfolders.** `ImpulseResponseStore.list()` now walks subfolders and the cabinet panel's IR
+  menu nests them (cabinet \ microphone \ file).
+* **Other programs silent while Byboby-lab ran.** The owner wanted to hear Songsterr (browser) while playing.
+  Cause: WASAPI exclusive mode on the output. New driver choice "WASAPI Exclusive input, shared output"
+  (`DeviceConfig.sharedOutput`, setting `audio.sharedOutput`, native `DeviceConfig::sharedOutput` ->
+  miniaudio `playback.shareMode` shared). Proved on the real devices: a second program opening the Realtek
+  output got "device busy" against full exclusive and played against the new mode (0 dropouts). It is now
+  the default without ASIO, and the owner's stored settings were switched to it at 48 kHz (backup of the
+  database: `%APPDATA%\Byboby-lab\bybobylab.db.before-shared-output`).
+  * The owner still heard nothing from other programs afterwards. Second cause: Windows' default output on
+    this PC is **"FxSound Speakers"** (FxSound, a sound enhancer, also SteelSeries GG / Sonar runs); FxSound
+    passes everything to "Realtek HD Audio 2nd output" - the same output Byboby-lab uses. While Byboby-lab held
+    that output exclusively, FxSound lost it and never reconnected: the Core Audio session list showed no
+    FxSound stream on the Realtek output even with Byboby-lab closed (Chrome's stream sat on FxSound
+    Speakers). Restarting FxSound is the fix; Claude's attempt to restart it was blocked by the permission
+    system, so the owner was asked to do it. The settings page and TROUBLESHOOTING.md now warn about this.
+* **"The .exe does not start" (2026-12-05).** The owner had put AmpliTube 5 on the board (slot B, active). Every
+  start loaded it and it crashed the process (Event Viewer: faulting module `AmpliTube 5.vst3`, 0xc0000005).
+  Traced to `IPluginFactory::createInstance` itself: a null-pointer read six frames inside AmpliTube, nothing of
+  Byboby-lab's above the call. AmpliTube's registry (`HKLM\SOFTWARE\IK Multimedia\AmpliTube 5`, `ResPath`)
+  points its resource files to a D:\ folder that no longer exists, so it would crash in any host. Claude did
+  not repair that installation (it is not an installation from IK's installer); the owner was pointed to IK's
+  free AmpliTube 5 CS. What changed in Byboby-lab:
+  * `guitar/PluginGuard`: a marker file `%APPDATA%\Byboby-lab\plugin-guard.json` names the plugin around every
+    call that could crash the process (load, set / get state, open window); left over at the next start, the
+    plugin goes on the blocked list (setting `guitar.plugins.blocked`) and is skipped. The pedal shows NOT
+    RUNNING, the inspector explains and offers "Try it again" (`RigTarget.pluginProblem` / `retryPlugin`), the
+    browser marks it, and a start-up notice names it (`RigService` keeps notices until the GUITAR page listens).
+    For the owner's existing crash Claude wrote the marker by hand once, so the first start of the new version
+    did not crash again. Tests: two new ones in `PluginRigTest`.
+  * `PluginHost`: work reaches the plugin thread by `PostMessage` + an event (the caller still answers sent
+    messages while it waits) instead of `SendMessage`, because COM calls are refused inside a sent message.
+    This did not fix AmpliTube but is the safer design; TH-U re-checked afterwards (load, sound, state, window).
+    `BYBOBYLAB_PLUGIN_TRACE=1` traces every loading / closing step; the plugin test has `..._NOSCAN` and
+    `..._CRASHINFO` switches (see TROUBLESHOOTING.md).
+  * The main window is restored and brought to the front after `show()`: started from a minimised or hidden
+    console Windows opened it minimised (seen when Claude started it from its shell), which looks like "it
+    does not start".
+  * Seen, not fixed: maximised on the owner's 2560 x 1440 screen, a white striped wedge is drawn in the lower
+    left of the pedalboard area (real on screen, not a capture artefact). Layouts were only ever checked up to
+    1440 x 900.
 
 ### Session of 2026-12-04 on a second PC: fresh clone, two fixes
 
@@ -339,6 +410,7 @@ native-audio/           C++ engine
   src/engine/           Engine (device callback, transport, record state machine), MusicPlayer, Session
                         (multitrack mixer), Recorder, TimeStretch, Offline (render, re-amp), DrumMachine, Looper
   src/io/               AsioBackend, MiniaudioBackend (WASAPI / DirectSound), AudioFile (decoders, writers)
+  src/plugins/          PluginHost - VST3 hosting (plugin thread, instances keyed by pedal id)
   src/jni/              bybobylab_jni.cpp - the only JNI code
   tests/                DspTests.cpp, EngineTests.cpp, PracticeTests.cpp (tuner, drums, looper), own tiny test framework
   third_party/          miniaudio.h, stb_vorbis.c, json.hpp (downloaded by bootstrap, kept in the tree)
@@ -455,6 +527,8 @@ loudest, Acoustic Simulation quietest). Evening them out is a listening job for 
 | Song tones are named after the song and filed under the artist | It is how the owner asked for them and how they are found. README states that there is no affiliation; nothing from a recording is included. |
 | "Google the song" opens the owner's browser; Byboby-lab shows no results itself and plays nothing from the web | JavaFX's embedded browser is a separate 80 MB module that plays web video poorly, and fetching music from sites is neither licensed nor allowed by them. Automatic search is on by default because the owner asked for "auto"; it can be switched off on the Web Searches page. |
 | MP3 export and AAC / M4A / WMA decoding through Windows Media Foundation | No codec licences to ship. Windows "N" editions need the Media Feature Pack. |
+| Third-party amp simulators are hosted as VST3 plugins, never taken apart | The owner asked for TH-U's content inside Byboby-lab (2026-12-05). Its models are compiled code; copying them would mean reverse-engineering a commercial product. Hosting runs the owner's licensed copy, unchanged, with all its content. |
+| Plugin instances live in the plugin host, keyed by pedal id; one plugin thread with a message loop | Rig rebuilds must not reload a plugin (TH-U takes ~1.3 s), and VST3 plugins expect their UI-thread calls on one thread that pumps messages. |
 
 ## Before Byboby-lab is given to other people
 

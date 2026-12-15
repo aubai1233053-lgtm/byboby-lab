@@ -1,5 +1,6 @@
 package com.bybobylab.guitar.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.bybobylab.audio.EngineDescription;
@@ -42,6 +43,9 @@ public final class RigModel {
         public boolean post;
         /** Parameter values by parameter id. */
         public Map<String, Float> params = new LinkedHashMap<>();
+        /** For a pedal of type {@link EngineDescription#PLUGIN_TYPE}: which plugin, and its settings. Null otherwise. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public PluginRef plugin;
 
         public Pedal copy() {
             Pedal p = new Pedal();
@@ -50,7 +54,44 @@ public final class RigModel {
             p.enabled = enabled;
             p.post = post;
             p.params = new LinkedHashMap<>(params);
+            p.plugin = plugin == null ? null : plugin.copy();
             return p;
+        }
+
+        public boolean hostsPlugin() { return EngineDescription.PLUGIN_TYPE.equals(type); }
+
+        /** The name to show: the plugin's own name for a plugin pedal, otherwise the effect's name. */
+        public String displayName(EngineDescription d) {
+            if (hostsPlugin() && plugin != null && !plugin.name.isBlank()) return plugin.name;
+            return d.effect(type == null ? "" : type).map(EffectDesc::name).orElse(type);
+        }
+    }
+
+    /**
+     * A VST3 plugin in a pedal: the module file and the effect class in it (what to load), the name and
+     * vendor it reported (what to show, also when the file is missing), and its complete settings as the
+     * plugin wrote them (base64, "" for its defaults).
+     */
+    public static final class PluginRef {
+        public String path = "";
+        public String classId = "";
+        public String name = "";
+        public String vendor = "";
+        public String state = "";
+
+        public PluginRef copy() {
+            PluginRef r = new PluginRef();
+            r.path = path;
+            r.classId = classId;
+            r.name = name;
+            r.vendor = vendor;
+            r.state = state;
+            return r;
+        }
+
+        /** Same plugin (file and class), whatever its settings. */
+        public boolean samePlugin(PluginRef other) {
+            return other != null && path.equalsIgnoreCase(other.path) && classId.equals(other.classId);
         }
     }
 
@@ -115,6 +156,14 @@ public final class RigModel {
         return p;
     }
 
+    /** A new plugin pedal with the plugin's default settings; it sits in front of the amplifier. */
+    public static Pedal newPluginPedal(PluginRef plugin) {
+        Pedal p = new Pedal();
+        p.type = EngineDescription.PLUGIN_TYPE;
+        p.plugin = plugin.copy();
+        return p;
+    }
+
     public RigModel copy() {
         RigModel r = new RigModel();
         r.version = version;
@@ -156,6 +205,16 @@ public final class RigModel {
                 it.remove();
                 continue;
             }
+            if (p.hostsPlugin()) {
+                if (p.plugin == null || p.plugin.path == null || p.plugin.path.isBlank()) {
+                    repairs.add("Removed a plugin pedal that does not say which plugin it is");
+                    it.remove();
+                    continue;
+                }
+                p.plugin = repaired(p.plugin);  // no null fields
+            } else {
+                p.plugin = null;
+            }
             if (p.id == null || p.id.isBlank()) p.id = UUID.randomUUID().toString();
             p.params = normaliseParams(p.params, desc.params(), desc.name(), repairs);
         }
@@ -193,6 +252,16 @@ public final class RigModel {
         return clean;
     }
 
+    private static PluginRef repaired(PluginRef r) {
+        PluginRef c = new PluginRef();
+        c.path = r.path;
+        c.classId = r.classId == null ? "" : r.classId;
+        c.name = r.name == null ? "" : r.name;
+        c.vendor = r.vendor == null ? "" : r.vendor;
+        c.state = r.state == null ? "" : r.state;
+        return c;
+    }
+
     private static float clamp(float v, float min, float max, float fallback) {
         return Float.isNaN(v) ? fallback : Math.max(min, Math.min(max, v));
     }
@@ -210,6 +279,10 @@ public final class RigModel {
             slot.put("type", p.type);
             slot.put("enabled", p.enabled);
             slot.put("post", p.post);
+            if (p.hostsPlugin()) {
+                slot.put("instance", p.id);  // the engine's plugin instance is keyed by the pedal id
+                continue;
+            }
             ArrayNode params = slot.putArray("params");
             for (ParamDesc param : desc.params()) params.add(value(p.params, param));
         }

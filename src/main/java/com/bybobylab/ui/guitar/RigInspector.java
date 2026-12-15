@@ -60,7 +60,10 @@ final class RigInspector extends VBox {
         RigModel rig = target.rig();
         String selected = selection.get();
         StringBuilder key = new StringBuilder(String.valueOf(selected));
-        for (RigModel.Pedal p : rig.pedals) key.append('|').append(p.id).append(p.post).append(p.enabled);
+        for (RigModel.Pedal p : rig.pedals) {
+            key.append('|').append(p.id).append(p.post).append(p.enabled);
+            if (p.hostsPlugin()) key.append(target.pluginProblem(p.id));  // the inspector shows whether the plugin runs
+        }
         key.append('|').append(rig.amp.model).append(rig.amp.enabled).append('|').append(rig.cab.model).append(rig.cab.irPath).append(rig.cab.enabled)
                 .append(rig.cab.micType);
         if (target instanceof RigService live) {
@@ -98,6 +101,10 @@ final class RigInspector extends VBox {
     private void pedalInfo(RigModel rig, RigModel.Pedal pedal) {
         EffectDesc effect = d.effect(pedal.type).orElse(null);
         if (effect == null) return;
+        if (pedal.hostsPlugin()) {
+            pluginInfo(rig, pedal, effect);
+            return;
+        }
         getChildren().add(header(effect.name(), effect.color(), effect.category().toUpperCase(Locale.ROOT), pedal.enabled ? "ON" : "BYPASSED", pedal.enabled));
         getChildren().add(Controls.caption(EffectCatalog.about(effect)));
 
@@ -119,6 +126,39 @@ final class RigInspector extends VBox {
         }
     }
 
+    private void pluginInfo(RigModel rig, RigModel.Pedal pedal, EffectDesc effect) {
+        RigModel.PluginRef plugin = pedal.plugin;
+        getChildren().add(header(pedal.displayName(d), effect.color(), "VST3 PLUGIN", pedal.enabled ? "ON" : "BYPASSED", pedal.enabled));
+        String vendor = plugin == null || plugin.vendor.isBlank() ? "" : "Made by " + plugin.vendor + ". ";
+        getChildren().add(Controls.caption(vendor + "A plugin installed on this PC, running inside the rig. All its controls are in its own window; what you "
+                + "set there is kept with the rig, in presets and in A / B."));
+        String problem = target.isLive() ? target.pluginProblem(pedal.id) : "";
+        if (!problem.isEmpty()) {
+            Label why = Controls.caption(problem);
+            why.getStyleClass().add("text-danger");
+            javafx.scene.control.Button retry = Controls.button("Try it again", com.bybobylab.ui.controls.Icons.REFRESH);
+            retry.setTooltip(new javafx.scene.control.Tooltip("Load the plugin again. If it crashes again, Byboby-lab closes and switches it off at the next start."));
+            retry.setOnAction(e -> target.retryPlugin(pedal.id));
+            getChildren().addAll(why, retry);
+        } else if (target.isLive()) {
+            javafx.scene.control.Button open = Controls.primaryButton("Open the plugin window", com.bybobylab.ui.controls.Icons.EDIT);
+            open.setOnAction(e -> target.openPluginWindow(pedal.id));
+            getChildren().add(open);
+        } else {
+            getChildren().add(Controls.caption("Plugins play only in the live guitar rig. Here the pedal passes the sound through unchanged."));
+        }
+        List<RigModel.Pedal> section = rig.pedals.stream().filter(p -> p.post == pedal.post).toList();
+        String where = "Pedal " + (section.indexOf(pedal) + 1) + " of " + section.size() + (pedal.post ? " after the cabinet" : " in front of the amplifier");
+        getChildren().addAll(Controls.heading("Signal position"), Controls.caption(where + ".\n" + neighbours(rig, pedal)
+                + (rig.amp.enabled || rig.cab.enabled ? "\nAn amp simulator usually wants Byboby-lab's amplifier and cabinet switched off." : "")));
+        if (plugin != null) {
+            getChildren().add(Controls.heading("File"));
+            Label file = Controls.caption(plugin.path);
+            file.getStyleClass().add("faint");
+            getChildren().add(file);
+        }
+    }
+
     private String neighbours(RigModel rig, RigModel.Pedal pedal) {
         int index = rig.pedals.indexOf(pedal);
         String before = index > 0 && rig.pedals.get(index - 1).post == pedal.post ? effectName(rig.pedals.get(index - 1)) : pedal.post ? "the cabinet" : "the guitar input";
@@ -127,7 +167,7 @@ final class RigInspector extends VBox {
         return "It receives " + before + " and feeds " + after + ".";
     }
 
-    private String effectName(RigModel.Pedal p) { return d.effect(p.type).map(EffectDesc::name).orElse(p.type); }
+    private String effectName(RigModel.Pedal p) { return p.displayName(d); }
 
     private void ampInfo(RigModel rig) {
         AmpModelDesc model = RigSummary.ampModel(rig, d).orElse(null);
@@ -199,11 +239,11 @@ final class RigInspector extends VBox {
         VBox path = new VBox(2);
         path.getStyleClass().add("signal-path");
         path.getChildren().add(step("Guitar input", "#93a1b3", true));
-        for (RigModel.Pedal p : rig.pedals) if (!p.post) path.getChildren().add(step(d.effect(p.type).map(EffectDesc::name).orElse(p.type), colour(d, p), p.enabled));
+        for (RigModel.Pedal p : rig.pedals) if (!p.post) path.getChildren().add(step(p.displayName(d), colour(d, p), p.enabled));
         path.getChildren().add(step("Amp: " + RigSummary.ampName(rig, d), "#1ea7ff", rig.amp.enabled));
         path.getChildren().add(step(rig.cab.irPath.isEmpty() ? "Cab: " + RigSummary.cabModel(rig, d).map(CabModelDesc::name).orElse(rig.cab.model)
                 : "IR: " + ImpulseResponseStore.displayName(rig.cab.irPath), "#2de2e6", rig.cab.enabled));
-        for (RigModel.Pedal p : rig.pedals) if (p.post) path.getChildren().add(step(d.effect(p.type).map(EffectDesc::name).orElse(p.type), colour(d, p), p.enabled));
+        for (RigModel.Pedal p : rig.pedals) if (p.post) path.getChildren().add(step(p.displayName(d), colour(d, p), p.enabled));
         path.getChildren().add(step("Output  (monitor and recorder)", "#93a1b3", true));
         return path;
     }

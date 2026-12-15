@@ -83,6 +83,9 @@ final class PedalView extends VBox {
     private final Led power = new Led("cyan", 11), signal = new Led("green", 7);
     private final Button swap = tool(ICON_SWAP, "");
     private final Color accent;
+    private final boolean plugin;
+    /** Under the OPEN button of a plugin pedal: where its controls are, or that its plugin is not running. */
+    private final Label pluginHint = new Label();
     private boolean enabled = true, post, dragging;
     private double pressSceneX, activity;
 
@@ -98,7 +101,8 @@ final class PedalView extends VBox {
         getStyleClass().add("pedal");
         setAlignment(Pos.TOP_CENTER);
 
-        Label name = new Label(effect.name().toUpperCase(Locale.ROOT));
+        this.plugin = pedal.hostsPlugin();
+        Label name = new Label(pedal.displayName(target.description()).toUpperCase(Locale.ROOT));
         name.getStyleClass().add("pedal-name");
         name.setMinWidth(0);
         Button remove = tool(Icons.CLOSE, "Remove this pedal from the board");
@@ -110,8 +114,8 @@ final class PedalView extends VBox {
         header.getStyleClass().add("pedal-header");
         header.setAlignment(Pos.CENTER_LEFT);
 
-        Node plate = BAND.matcher(effect.params().isEmpty() ? "" : effect.params().get(0).id()).matches() && allBands()
-                ? bandPlate(pedal) : genericPlate(pedal);
+        Node plate = plugin ? pluginPlate(pedal)
+                : BAND.matcher(effect.params().isEmpty() ? "" : effect.params().get(0).id()).matches() && allBands() ? bandPlate(pedal) : genericPlate(pedal);
         StackPane plateHolder = new StackPane(plate);
         plateHolder.getStyleClass().add("pedal-plate");
         VBox.setVgrow(plateHolder, javafx.scene.layout.Priority.ALWAYS);  // every pedal on the board is as tall as the tallest: footswitches line up
@@ -133,7 +137,14 @@ final class PedalView extends VBox {
         footer.getStyleClass().add("pedal-footer");
 
         getChildren().addAll(header, plateHolder, footer);
-        Tooltip.install(name, new Tooltip(effect.name() + " - " + effect.summary() + "\nDrag the pedal to reorder it."));
+        Tooltip.install(name, new Tooltip(plugin ? pedal.displayName(target.description()) + " - a VST3 plugin" + (pedal.plugin == null ? "" : " (" + pedal.plugin.path + ")")
+                + "\nDouble-click to open its window. Drag the pedal to reorder it."
+                : effect.name() + " - " + effect.summary() + "\nDrag the pedal to reorder it."));
+        if (plugin) {
+            addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+                if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2 && !dragging) target.openPluginWindow(pedalId);
+            });
+        }
 
         // selection on any press (also on a knob); dragging only from the enclosure itself
         addEventFilter(MouseEvent.MOUSE_PRESSED, e -> host.select(pedalId));
@@ -197,6 +208,15 @@ final class PedalView extends VBox {
         pseudoClassStateChanged(BYPASSED, !enabled);
         String swapHint = post ? "Move in front of the amplifier" : "Move after the cabinet";
         if (swap.getTooltip() == null || !swapHint.equals(swap.getTooltip().getText())) swap.setTooltip(new Tooltip(swapHint));
+        if (plugin && target.isLive()) {
+            String problem = target.pluginProblem(pedalId);
+            pluginHint.setText(problem.isEmpty() ? "controls in its window" : "NOT RUNNING - see inspector");
+            pluginHint.getStyleClass().remove("text-danger");
+            if (!problem.isEmpty()) pluginHint.getStyleClass().add("text-danger");
+            Tooltip tip = problem.isEmpty() ? null : new Tooltip(problem);
+            if (tip != null) tip.setWrapText(true);
+            pluginHint.setTooltip(tip);
+        }
         for (Map.Entry<String, ParamControl> c : controls.entrySet()) {
             Float v = pedal.params.get(c.getKey());
             if (v != null) c.getValue().setValue(v);
@@ -273,6 +293,26 @@ final class PedalView extends VBox {
         return plate;
     }
 
+    /** A VST3 plugin: its maker and a button for its own window, where all its controls are. */
+    private Node pluginPlate(RigModel.Pedal pedal) {
+        String vendor = pedal.plugin == null || pedal.plugin.vendor.isBlank() ? "VST3 plugin" : pedal.plugin.vendor;
+        Label maker = new Label(vendor.toUpperCase(Locale.ROOT));
+        maker.getStyleClass().add("pedal-plugin-vendor");
+        Button open = new Button("OPEN");
+        open.getStyleClass().add("pedal-plugin-open");
+        open.setFocusTraversable(false);
+        open.setDisable(!target.isLive());
+        open.setTooltip(new Tooltip(target.isLive() ? "Open the plugin's own window - all its controls are there" : "Plugins play only in the live guitar rig"));
+        open.setOnAction(e -> target.openPluginWindow(pedalId));
+        Label hint = pluginHint;
+        hint.setText(target.isLive() ? "controls in its window" : "live rig only");
+        hint.getStyleClass().addAll("caption", "faint");
+        VBox plate = new VBox(6, maker, open, hint);
+        plate.setAlignment(Pos.CENTER);
+        plate.setMinWidth(2 * CELL + 8);
+        return plate;
+    }
+
     /** One column per numbered band: its switch on top, its knobs below (the parametric EQ's 16 controls). */
     private Node bandPlate(RigModel.Pedal pedal) {
         Map<Integer, List<ParamDesc>> bands = new TreeMap<>();
@@ -317,6 +357,12 @@ final class PedalView extends VBox {
         reset.setOnAction(e -> target.resetPedal(pedalId));
         MenuItem remove = new MenuItem("Remove from the board");
         remove.setOnAction(e -> host.remove(pedalId));
+        if (plugin) {
+            MenuItem open = new MenuItem("Open the plugin window");
+            open.setDisable(!target.isLive());
+            open.setOnAction(e -> target.openPluginWindow(pedalId));
+            return new ContextMenu(open, new SeparatorMenuItem(), toggle, move, duplicate, new SeparatorMenuItem(), remove);
+        }
         return new ContextMenu(toggle, move, duplicate, reset, new SeparatorMenuItem(), remove);
     }
 

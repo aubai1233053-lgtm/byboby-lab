@@ -49,7 +49,10 @@ import javafx.util.StringConverter;
  */
 final class AudioSetupPane extends VBox {
 
-    private record Driver(String label, String backend, boolean exclusive) {
+    /** A driver type; {@code sharedOutput} (WASAPI exclusive only): the output stays shared with other applications. */
+    private record Driver(String label, String backend, boolean exclusive, boolean sharedOutput) {
+        Driver(String label, String backend, boolean exclusive) { this(label, backend, exclusive, false); }
+
         @Override public String toString() { return label; }
     }
 
@@ -101,7 +104,8 @@ final class AudioSetupPane extends VBox {
         getStyleClass().add("settings-page");
 
         driver.getItems().addAll(new Driver("ASIO  (lowest latency, uses the interface's own driver)", "asio", false),
-                new Driver("WASAPI Exclusive  (low latency, takes the device for Byboby-lab only)", "wasapi", true),
+                new Driver("WASAPI Exclusive input, shared output  (low latency, other apps can still play)", "wasapi", true, true),
+                new Driver("WASAPI Exclusive  (low latency, takes the output for Byboby-lab only)", "wasapi", true),
                 new Driver("WASAPI Shared  (other applications keep playing)", "wasapi", false),
                 new Driver("DirectSound  (compatibility, high latency)", "dsound", false));
         for (ComboBox<?> c : new ComboBox<?>[] {driver, input, output, inputChannel, outputPair, sampleRate, bufferSize}) c.setMaxWidth(460);
@@ -269,7 +273,11 @@ final class AudioSetupPane extends VBox {
         return Controls.panel("Drivers and troubleshooting",
                 Controls.caption("ASIO: needs the ASIO driver supplied for your interface (for the Swissonic Audio 2: the driver from the manufacturer's download page). "
                         + "Once installed it appears in the driver list after Rescan. One driver provides both input and output."),
-                Controls.caption("WASAPI Exclusive: works with the standard Windows driver. Byboby-lab takes the device for itself; other applications are silent on it."),
+                Controls.caption("WASAPI Exclusive input, shared output: the guitar input is Byboby-lab's alone (low delay); the output goes through the Windows mixer, "
+                        + "so a browser, a tab player or a video can still be heard. The output adds a little delay compared with full exclusive mode."),
+                Controls.caption("WASAPI Exclusive: works with the standard Windows driver. Byboby-lab takes the device for itself; other applications are silent on it. "
+                        + "Sound enhancers that pass all Windows sound to that output (FxSound, SteelSeries Sonar and the like) lose it and may stay silent "
+                        + "until they are restarted, even after Byboby-lab lets go."),
                 Controls.caption("WASAPI Shared: runs at the sample rate set in Windows (Sound settings > device > Properties > Advanced)."),
                 Controls.caption("Crackles or XRUN counts in the top bar: choose a larger buffer (Balanced or Stable). Too much delay while playing: choose a smaller one. "
                         + "What is achievable depends on the driver, the Windows configuration, the sample rate and this computer. See docs\\TROUBLESHOOTING.md."));
@@ -304,10 +312,12 @@ final class AudioSetupPane extends VBox {
             Optional<DeviceConfig> wanted = devices.wantedConfig();
             Driver choice = null;
             if (wanted.isPresent()) {
-                for (Driver d : driver.getItems()) if (d.backend().equals(wanted.get().backend()) && d.exclusive() == wanted.get().exclusive()) choice = d;
+                for (Driver d : driver.getItems())
+                    if (d.backend().equals(wanted.get().backend()) && d.exclusive() == wanted.get().exclusive() && d.sharedOutput() == wanted.get().sharedOutput()) choice = d;
             }
             if (choice == null) {
-                // nothing configured yet: prefer ASIO when a usable driver exists, otherwise exclusive WASAPI
+                // nothing configured yet: prefer ASIO when a usable driver exists, otherwise exclusive WASAPI input with a
+                // shared output (other applications stay audible)
                 boolean asio = backend("asio").map(b -> b.devices().stream().anyMatch(DeviceInfo::available)).orElse(false);
                 choice = driver.getItems().get(asio ? 0 : 1);
             }
@@ -471,7 +481,7 @@ final class AudioSetupPane extends VBox {
             if (out.isEmpty()) continue;
             Optional<DeviceInfo> in = AudioDeviceService.findSwissonic(backends, d.backend(), true);
             driver.setValue(d);
-            populateDevices(new DeviceConfig(d.backend(), in.map(DeviceInfo::id).orElse(""), out.get().id(), d.exclusive(), 0, 0));
+            populateDevices(new DeviceConfig(d.backend(), in.map(DeviceInfo::id).orElse(""), out.get().id(), d.exclusive(), 0, 0, d.sharedOutput()));
             result.setText("Swissonic selected. Check the input channel, then press Apply.");
             return;
         }
@@ -491,7 +501,7 @@ final class AudioSetupPane extends VBox {
         String outId = out == null ? "" : out.id();
         String inId = asio ? outId : (in == null ? "" : in.id());
         DeviceConfig cfg = new DeviceConfig(d.backend(), inId, outId, d.exclusive(), sampleRate.getValue() == null ? 0 : sampleRate.getValue().value(),
-                bufferSize.getValue() == null ? 0 : bufferSize.getValue().value());
+                bufferSize.getValue() == null ? 0 : bufferSize.getValue().value(), d.sharedOutput());
         apply.setDisable(true);
         result.getStyleClass().removeAll("text-danger", "text-ok");
         result.setText("Opening the device...");
@@ -526,7 +536,8 @@ final class AudioSetupPane extends VBox {
             return;
         }
         statusLine.setText(String.format(Locale.ROOT, "Engine: running   %s   %,.0f Hz   buffer %d samples (%.1f ms)   in %d / out %d   drop-outs %d",
-                s.backend().toUpperCase(Locale.ROOT) + (s.exclusive() ? " exclusive" : ""), s.sampleRate(), s.bufferFrames(), s.bufferMs(), s.inputChannels(),
+                s.backend().toUpperCase(Locale.ROOT) + (s.exclusive() ? (s.sharedOutput() ? " exclusive in / shared out" : " exclusive") : ""), s.sampleRate(),
+                s.bufferFrames(), s.bufferMs(), s.inputChannels(),
                 s.outputChannels(), s.dropouts()));
         String in = s.inputLatencyMs() >= 0 ? String.format(Locale.ROOT, "%.1f ms", s.inputLatencyMs()) : "not reported";
         String out = s.outputLatencyMs() >= 0 ? String.format(Locale.ROOT, "%.1f ms", s.outputLatencyMs()) : "not reported";

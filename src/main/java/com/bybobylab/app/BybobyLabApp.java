@@ -77,6 +77,12 @@ public final class BybobyLabApp extends Application {
         stage.getIcons().addAll(brandIcon(32), brandIcon(64), brandIcon(256));
         restoreBounds();
         stage.show();
+        // Windows applies the launcher's "show" hint to a program's first window: started from a minimised or hidden
+        // console (a script, some shortcuts) Byboby-lab would come up minimised and look as if it had not started
+        Platform.runLater(() -> {
+            if (stage.isIconified()) stage.setIconified(false);
+            stage.toFront();
+        });
 
         String screenshots = getParameters().getNamed().get("screenshots");
         clock.start();

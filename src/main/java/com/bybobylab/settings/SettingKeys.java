@@ -16,6 +16,7 @@ public final class SettingKeys {
     public static final String AUDIO_CONFIGURED = "audio.configured";           // false until the user has applied a device
     public static final String AUDIO_BACKEND = "audio.backend";                 // "asio" | "wasapi" | "dsound"
     public static final String AUDIO_EXCLUSIVE = "audio.exclusive";
+    public static final String AUDIO_SHARED_OUTPUT = "audio.sharedOutput";        // with exclusive: input exclusive, output shared
     public static final String AUDIO_INPUT_ID = "audio.inputId";
     public static final String AUDIO_OUTPUT_ID = "audio.outputId";
     public static final String AUDIO_INPUT_NAME = "audio.inputName";            // shown when the device is missing

@@ -152,6 +152,15 @@
     -fx-padding: 5 4 5 4; -fx-min-height: 190;
 }
 .pedal:bypassed .pedal-plate { -fx-opacity: 0.62; }
+/* a VST3 plugin pedal: its controls live in the plugin's own window, the plate only names it and opens it */
+.pedal-plugin-vendor { -fx-font-size: 9.5px; -fx-font-weight: 700; -fx-text-fill: derive(-pedal-color, 55%); }
+.pedal-plugin-open {
+    -fx-font-size: 11px; -fx-font-weight: 800; -fx-text-fill: -pedal-ink;
+    -fx-background-color: rgba(0,0,0,0.85), linear-gradient(to bottom, derive(-pedal-color, 25%), derive(-pedal-color, -25%));
+    -fx-background-insets: 0, 1; -fx-background-radius: 7, 6; -fx-padding: 6 16 6 16; -fx-cursor: hand;
+}
+.pedal-plugin-open:hover { -fx-background-color: rgba(0,0,0,0.85), linear-gradient(to bottom, derive(-pedal-color, 40%), derive(-pedal-color, -10%)); }
+.pedal-plugin-open:pressed { -fx-background-color: rgba(0,0,0,0.85), derive(-pedal-color, -30%); }
 .pedal-band { -fx-padding: 0; }
 .pedal .knob { -fx-padding: 1 0 1 0; }
 .pedal .knob-title { -fx-font-size: 8.5px; }
